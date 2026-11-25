@@ -9,8 +9,8 @@ export default function Footer() {
       <div className={styles.topRow}>
         <Link href="/" className={styles.logoLink}>
           <Image
-            src="/images/faceofflogo.png"
-            alt="BGFS Faceoff Series"
+            src="/images/bgqslogo.png"
+            alt="BGQS Qualifier Series"
             width={280}
             height={65}
             className={styles.logoImg}

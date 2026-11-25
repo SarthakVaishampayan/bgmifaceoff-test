@@ -8,8 +8,8 @@ import type { Metadata } from 'next'
 import { isSlotPastOrEnded, getSlotStartMinutes, isSemiFinalsSlot } from '@/lib/utils/slotTime'
 
 export const metadata: Metadata = {
-  title: 'Semi Finals Registration | BGFS',
-  description: 'Book your match slots for Battlegrounds Faceoff Series Semi Finals (17-18 Oct). One last chance to qualify for the Grand Finals (24-25 Oct).',
+  title: 'BGQS Registration | BGQS',
+  description: 'Register for BGQS Weekly War (Week 1 • 5–6 Dec). ₹1,500 weekly prize pool, physical trophy, and a free direct semifinal slot in BGQS Season 2.',
 }
 
 interface FreeCoupon {
@@ -25,7 +25,7 @@ export default async function SlotsPage() {
     supabase
       .from('slots')
       .select('*')
-      .gte('date', '2026-09-16')
+      .gte('date', '2026-12-01')
       .order('date', { ascending: true }),
     supabase
       .from('config')

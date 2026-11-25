@@ -4,8 +4,8 @@ import { getPlacementPoints } from '@/lib/scoring'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Leaderboard | BGFS',
-  description: 'Live BGFS Battlegrounds Faceoff Series standings. Best-16 match system, updated after every slot.',
+  title: 'Leaderboard | BGQS',
+  description: 'Live BGQS Weekly War standings & BGFS Season 1 official leaderboard.',
 }
 
 export const revalidate = 30 // Cache for 30 seconds — reduces 7-query DB load on every visit

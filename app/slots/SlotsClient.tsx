@@ -145,7 +145,7 @@ export default function SlotsClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ enabled: nextState }),
       })
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // Filter slots to display: keep Semi Finals, user-booked slots, and upcoming/today slots visible so closed slots show REGISTRATION CLOSED
@@ -193,20 +193,20 @@ export default function SlotsClient({
     return groups
   }, [filteredSlots])
 
-// Helper to load Razorpay Checkout JS script dynamically
-function loadRazorpayScript(): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (typeof window !== 'undefined' && (window as any).Razorpay) {
-      resolve(true)
-      return
-    }
-    const script = document.createElement('script')
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-    script.onload = () => resolve(true)
-    script.onerror = () => resolve(false)
-    document.body.appendChild(script)
-  })
-}
+  // Helper to load Razorpay Checkout JS script dynamically
+  function loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (typeof window !== 'undefined' && (window as any).Razorpay) {
+        resolve(true)
+        return
+      }
+      const script = document.createElement('script')
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+      script.onload = () => resolve(true)
+      script.onerror = () => resolve(false)
+      document.body.appendChild(script)
+    })
+  }
 
   // Handle Free Slot button click -> opens confirm dialog
   function handleFreeButtonClick(slot: Slot) {
@@ -376,7 +376,7 @@ function loadRazorpayScript(): Promise<boolean> {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ booking_id: createData.booking_id }),
-                      }).catch(() => {})
+                      }).catch(() => { })
                     }
                   },
                 },
@@ -424,7 +424,7 @@ function loadRazorpayScript(): Promise<boolean> {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ booking_id: createData.booking_id }),
-              }).catch(() => {})
+              }).catch(() => { })
             }
             window.dispatchEvent(new Event('app:hideLoader'))
             alert('Unable to launch Razorpay payment. Please disable pop-up blockers, check your internet connection, or try again.')
@@ -457,24 +457,30 @@ function loadRazorpayScript(): Promise<boolean> {
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
+  function getBgqsWeekDateDisplay(dStr: string) {
+    if (dStr === '2026-12-05' || dStr === '2026-12-06') return '5–6 DEC 2026'
+    if (dStr === '2026-12-12' || dStr === '2026-12-13') return '12–13 DEC 2026'
+    if (dStr === '2026-12-19' || dStr === '2026-12-20') return '19–20 DEC 2026'
+    if (dStr === '2026-12-26' || dStr === '2026-12-27') return '26–27 DEC 2026'
+    return '5–6 DEC 2026'
+  }
+
   function fmtDateHeader(dStr: string) {
     const d = new Date(dStr + 'T00:00:00')
     if (isNaN(d.getTime())) return dStr
     const fullDate = `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
 
-    if (dStr === '2026-10-17' || dStr === '2026-10-18' || dStr === '2026-10-10' || dStr === '2026-10-11') {
-      return 'Semi Finals (17–18 Oct 2026)'
+    if (dStr === '2026-12-05' || dStr === '2026-12-06') {
+      return 'Week 1 (5–6 December) • ₹1,500 Prize Pool'
     }
-    if (dStr > '2026-10-18') {
-      return `Finals Stage (${fullDate})`
+    if (dStr === '2026-12-12' || dStr === '2026-12-13') {
+      return 'Week 2 (12–13 December) • ₹1,500 Prize Pool'
     }
-
-    // Qualifiers started on Monday, 21 Sep 2026 (Day 1)
-    const startDate = new Date('2026-09-21T00:00:00')
-    const diffDays = Math.round((d.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
-    if (diffDays >= 0) {
-      const dayNum = diffDays + 1
-      return `Qualifier Day ${dayNum} (${fullDate})`
+    if (dStr === '2026-12-19' || dStr === '2026-12-20') {
+      return 'Week 3 (19–20 December) • ₹1,500 Prize Pool'
+    }
+    if (dStr === '2026-12-26' || dStr === '2026-12-27') {
+      return 'Week 4 (26–27 December) • ₹1,500 Prize Pool'
     }
     return fullDate
   }
@@ -560,10 +566,7 @@ function loadRazorpayScript(): Promise<boolean> {
         {/* Page header */}
         <div className={styles.pageHeader}>
           <div>
-            <h1 className={styles.title}>SEMI FINALS REGISTRATION</h1>
-            <p className={styles.subtitle}>
-              Semi Finals: 17–18 Oct 2026 • Grand Finals: 24–25 Oct 2026 • Top 6 squads qualify.
-            </p>
+            <h1 className={styles.title}>BGQS REGISTRATION</h1>
           </div>
           <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
             <button
@@ -594,370 +597,374 @@ function loadRazorpayScript(): Promise<boolean> {
           const dateSlots = slotsByDate[date]
           return (
             <div key={date} className={styles.daySection}>
-            <h2 className={styles.dayHeader}>
-              <Calendar size={18} color="#94a3b8" />
-              <span>{fmtDateHeader(date)}</span>
-            </h2>
+              <h2 className={styles.dayHeader}>
+                <Calendar size={18} color="#94a3b8" />
+                <span>{fmtDateHeader(date)}</span>
+              </h2>
 
-            <div className={styles.slotGrid}>
-              {dateSlots.map(slot => {
-                const isSemiFinals = isSemiFinalsSlot(slot)
-                const isAlreadyBooked = bookedSlotIds.some(id => String(id).trim().toLowerCase() === String(slot.slot_id).trim().toLowerCase())
-                const isBookingThis = bookingSlotId === slot.slot_id
-                const spotsLeft = Math.max(0, slot.capacity - slot.teams_booked_count)
+              <div className={styles.slotGrid}>
+                {dateSlots.map(slot => {
+                  const isSemiFinals = isSemiFinalsSlot(slot)
+                  const isAlreadyBooked = bookedSlotIds.some(id => String(id).trim().toLowerCase() === String(slot.slot_id).trim().toLowerCase())
+                  const isBookingThis = bookingSlotId === slot.slot_id
+                  const spotsLeft = Math.max(0, slot.capacity - slot.teams_booked_count)
 
-                // Strict expiration check
-                const isEnded = isSlotPastOrEnded(slot.date, slot.time_label, slot.status, slot.close_time, defaultSlotCloseMinutes, slot.capacity)
-                const isCompleted = isEnded || slot.status === 'completed' || (isSemiFinals && (slot.status === 'closed' || slot.status === 'full'))
-                const isFull = !isCompleted && !isSemiFinals && (spotsLeft <= 0 || slot.status === 'full')
-                const isUrgent = !isFull && !isCompleted && !isAlreadyBooked && !isSemiFinals && spotsLeft < 5
+                  // Strict expiration check
+                  const isEnded = isSlotPastOrEnded(slot.date, slot.time_label, slot.status, slot.close_time, defaultSlotCloseMinutes, slot.capacity)
+                  const isCompleted = isEnded || slot.status === 'completed' || (isSemiFinals && (slot.status === 'closed' || slot.status === 'full'))
+                  const isFull = !isCompleted && !isSemiFinals && (spotsLeft <= 0 || slot.status === 'full')
+                  const isUrgent = !isFull && !isCompleted && !isAlreadyBooked && !isSemiFinals && spotsLeft < 5
 
-                const showFreeOption = Boolean(remainingCoupons.length > 0 && !isFull && !isCompleted && !isAlreadyBooked)
-                const currentFee = (slot.entry_fee !== undefined && slot.entry_fee !== null) ? slot.entry_fee : effectiveEntryFee
+                  const showFreeOption = Boolean(remainingCoupons.length > 0 && !isFull && !isCompleted && !isAlreadyBooked)
+                  const currentFee = (slot.entry_fee !== undefined && slot.entry_fee !== null) ? slot.entry_fee : effectiveEntryFee
 
-                if (isAlreadyBooked) {
-                  const matchTimes = getMatchTimes(slot, { m1: defaultMatch1Offset, m2: defaultMatch2Offset, m3: defaultMatch3Offset })
-                  const roomSlotNum = bookedSlotsMap[slot.slot_id] ?? Object.entries(bookedSlotsMap).find(([k]) => k.toLowerCase() === slot.slot_id.toLowerCase())?.[1] ?? 5
+                  if (isAlreadyBooked) {
+                    const matchTimes = getMatchTimes(slot, { m1: defaultMatch1Offset, m2: defaultMatch2Offset, m3: defaultMatch3Offset })
+                    const roomSlotNum = bookedSlotsMap[slot.slot_id] ?? Object.entries(bookedSlotsMap).find(([k]) => k.toLowerCase() === slot.slot_id.toLowerCase())?.[1] ?? 5
 
-                  return (
-                    <div key={slot.slot_id} className={styles.slotCardBooked}>
-                      <div className={styles.cardTopRow}>
-                        <span className={styles.bookedBadge}>
-                          <Check size={10} /> {isSemiFinals ? 'SEMI FINALS REGISTERED' : 'REGISTERED'}
-                        </span>
-                        {(isCompleted || isFull) && (
-                          <span style={{ marginLeft: 'auto', fontSize: '0.65rem', fontWeight: 800, color: '#f87171', background: 'rgba(239, 68, 68, 0.15)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
-                            REGISTRATION CLOSED
+                    return (
+                      <div key={slot.slot_id} className={styles.slotCardBooked}>
+                        <div className={styles.cardTopRow}>
+                          <span className={styles.bookedBadge}>
+                            <Check size={10} /> {isSemiFinals ? 'WEEK 1 REGISTERED' : 'REGISTERED'}
                           </span>
-                        )}
-                      </div>
-
-                      <div className={styles.bookedCenter}>
-                        <div className={styles.bookedTime}>
-                          {isSemiFinals ? 'SEMI FINALS • 17–18 OCT 2026' : getSlotWindowOnly(slot.time_label)}
+                          {(isCompleted || isFull) && (
+                            <span style={{ marginLeft: 'auto', fontSize: '0.65rem', fontWeight: 800, color: '#f87171', background: 'rgba(239, 68, 68, 0.15)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
+                              REGISTRATION CLOSED
+                            </span>
+                          )}
                         </div>
 
-                        {isSemiFinals ? (
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', margin: '0.65rem 0' }}>
-                            <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.45rem', textAlign: 'center' }}>
-                              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#fbbf24' }}>2 MATCHES</div>
-                              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>ERANGEL</div>
-                            </div>
-                            <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.45rem', textAlign: 'center' }}>
-                              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#fbbf24' }}>2 MATCHES</div>
-                              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>MIRAMAR</div>
-                            </div>
-                            <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.45rem', textAlign: 'center' }}>
-                              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#fbbf24' }}>2 MATCHES</div>
-                              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>RONDO</div>
-                            </div>
+                        <div className={styles.bookedCenter}>
+                          <div className={styles.bookedTime}>
+                            {isSemiFinals ? getBgqsWeekDateDisplay(slot.date) : getSlotWindowOnly(slot.time_label)}
                           </div>
-                        ) : (
-                          <div className={styles.matchCellsGrid}>
-                            {matchTimes.map((m, idx) => (
-                              <div key={idx} className={styles.matchCellBooked}>
-                                <div className={styles.matchCellLabelBooked}>
-                                  MATCH {idx + 1}
-                                </div>
-                                <div className={styles.matchCellTime}>
-                                  {m.time}
-                                </div>
-                                <div className={styles.matchCellMap}>
-                                  {m.map}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
 
-                        <div
-                          className={styles.whatsappReasonBanner}
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '2px',
-                            width: '100%',
-                            margin: '0.2rem 0 0.3rem 0',
-                          }}
-                        >
+                          {isSemiFinals ? (
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', margin: '0.65rem 0' }}>
+                              <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
+                                <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>4 MATCHES</div>
+                                <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GROUP STAGE</div>
+                              </div>
+                              <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
+                                <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>6 MATCHES</div>
+                                <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GRAND FINALS</div>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className={styles.matchCellsGrid}>
+                              {matchTimes.map((m, idx) => (
+                                <div key={idx} className={styles.matchCellBooked}>
+                                  <div className={styles.matchCellLabelBooked}>
+                                    MATCH {idx + 1}
+                                  </div>
+                                  <div className={styles.matchCellTime}>
+                                    {m.time}
+                                  </div>
+                                  <div className={styles.matchCellMap}>
+                                    {m.map}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
                           <div
+                            className={styles.whatsappReasonBanner}
                             style={{
                               display: 'flex',
+                              flexDirection: 'column',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              gap: '4px',
-                              color: '#ffffff',
-                              fontSize: '0.66rem',
-                              fontWeight: 700,
-                              whiteSpace: 'nowrap',
+                              gap: '2px',
                               width: '100%',
+                              margin: '0.2rem 0 0.3rem 0',
                             }}
                           >
-                            <Key size={11} color="#fbbf24" style={{ flexShrink: 0 }} />
-                            <span>Room ID &amp; Password on WhatsApp</span>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '4px',
+                                color: '#ffffff',
+                                fontSize: '0.66rem',
+                                fontWeight: 700,
+                                whiteSpace: 'nowrap',
+                                width: '100%',
+                              }}
+                            >
+                              <Key size={11} color="#fbbf24" style={{ flexShrink: 0 }} />
+                              <span>Room ID &amp; Password on WhatsApp</span>
+                            </div>
+                            <div
+                              style={{
+                                color: '#9ca3af',
+                                fontSize: '0.55rem',
+                                fontWeight: 500,
+                                whiteSpace: 'nowrap',
+                                lineHeight: 1,
+                              }}
+                            >
+                              Posted before tournament match start
+                            </div>
                           </div>
-                          <div
-                            style={{
-                              color: '#9ca3af',
-                              fontSize: '0.55rem',
-                              fontWeight: 500,
-                              whiteSpace: 'nowrap',
-                              lineHeight: 1,
-                            }}
+                        </div>
+
+                        {/* Single bottom row divided into 2 buttons: Left = Join WhatsApp, Right = Slot # info */}
+                        <div className={styles.bookedActionRow}>
+                          <a
+                            href={slot.whatsapp_link || whatsappLink || 'https://chat.whatsapp.com'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.bookedWhatsappBtn}
                           >
-                            Posted before tournament match start
+                            <MessageCircle size={13} />
+                            <span>Join WhatsApp</span>
+                          </a>
+
+                          <div className={styles.bookedSlotBtn}>
+                            <span className={styles.bookedSlotDot}>●</span>
+                            <span>Room Slot: #{roomSlotNum}</span>
                           </div>
                         </div>
                       </div>
+                    )
+                  }
 
-                      {/* Single bottom row divided into 2 buttons: Left = Join WhatsApp, Right = Slot # info */}
-                      <div className={styles.bookedActionRow}>
-                        <a
-                          href={slot.whatsapp_link || whatsappLink || 'https://chat.whatsapp.com'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.bookedWhatsappBtn}
-                        >
-                          <MessageCircle size={13} />
-                          <span>Join WhatsApp</span>
-                        </a>
+                  const matchTimes = getMatchTimes(slot, { m1: defaultMatch1Offset, m2: defaultMatch2Offset, m3: defaultMatch3Offset })
 
-                        <div className={styles.bookedSlotBtn}>
-                          <span className={styles.bookedSlotDot}>●</span>
-                          <span>Room Slot: #{roomSlotNum}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                }
-
-                const matchTimes = getMatchTimes(slot, { m1: defaultMatch1Offset, m2: defaultMatch2Offset, m3: defaultMatch3Offset })
-
-                return (
-                  <div
-                    key={slot.slot_id}
-                    className={`
+                  return (
+                    <div
+                      key={slot.slot_id}
+                      className={`
                       ${styles.slotCard}
                       ${isFull || isCompleted ? styles.slotCardFull : ''}
                       ${showFreeOption ? styles.slotCardFree : ''}
                     `}
-                  >
-                    {/* Diagonal Corner Ribbon stating OFFER */}
-                    {currentFee === 1 && !isCompleted && !showFreeOption && !isSemiFinals && (
-                      <div className={styles.cornerRibbonWrapper}>
-                        <div className={styles.cornerRibbonOffer}>OFFER</div>
-                      </div>
-                    )}
+                      style={isSemiFinals ? { textAlign: 'center', alignItems: 'center' } : undefined}
+                    >
+                      {/* Diagonal Corner Ribbon stating OFFER */}
+                      {currentFee === 1 && !isCompleted && !showFreeOption && !isSemiFinals && (
+                        <div className={styles.cornerRibbonWrapper}>
+                          <div className={styles.cornerRibbonOffer}>OFFER</div>
+                        </div>
+                      )}
 
-                    {/* Top Row: Spots Left Pill (Top-Left) & FREE Ribbon (Top-Right) */}
-                    <div className={styles.cardTopRow}>
-                      {isCompleted || isFull ? (
-                        <span
-                          className={`${styles.spotsBadge} ${styles.spotsFull}`}
-                          style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.35)', fontWeight: 800 }}
-                        >
-                          REGISTRATION CLOSED
-                        </span>
-                      ) : !isSemiFinals ? (
-                        <span
-                          className={`
+                      {/* Top Row: Spots Left / Status Pill (Top-Left) & FREE Ribbon (Top-Right) */}
+                      <div
+                        className={styles.cardTopRow}
+                        style={isSemiFinals ? { justifyContent: 'center', width: '100%' } : undefined}
+                      >
+                        {isCompleted || isFull ? (
+                          <span
+                            className={`${styles.spotsBadge} ${styles.spotsFull}`}
+                            style={{ background: 'rgba(239, 68, 68, 0.12)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.3)', fontWeight: 800 }}
+                          >
+                            Registration Closed
+                          </span>
+                        ) : isSemiFinals ? (
+                          <span
+                            className={styles.spotsBadge}
+                            style={{ background: 'rgba(34, 197, 94, 0.14)', color: '#4ade80', border: '1px solid rgba(34, 197, 94, 0.35)', fontWeight: 800 }}
+                          >
+                            Registration Open
+                          </span>
+                        ) : (
+                          <span
+                            className={`
                             ${styles.spotsBadge}
                             ${isUrgent ? styles.spotsUrgent : ''}
                           `}
-                        >
-                          {isUrgent ? (
-                            <><Flame size={11} className={styles.flameIcon} /> {spotsLeft} SPOTS LEFT</>
-                          ) : (
-                            `${spotsLeft}/${slot.capacity} SPOTS LEFT`
-                          )}
-                        </span>
-                      ) : null}
+                          >
+                            {isUrgent ? (
+                              <><Flame size={11} className={styles.flameIcon} /> {spotsLeft} SPOTS LEFT</>
+                            ) : (
+                              `${spotsLeft}/${slot.capacity} SPOTS LEFT`
+                            )}
+                          </span>
+                        )}
 
-                      {showFreeOption && !isCompleted && !isFull && (
-                        <span className={styles.freeRibbon} style={{ marginLeft: 'auto' }}>
-                          <Sparkles size={10} /> FREE
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Time Label (Large) */}
-                    <div className={styles.cardTime}>
-                      {isSemiFinals ? (
-                        <div style={{ fontSize: '1rem', fontWeight: 900, color: '#f8fafc', letterSpacing: '0.02em' }}>
-                          17–18 OCT 2026
-                        </div>
-                      ) : (
-                        getSlotWindowOnly(slot.time_label)
-                      )}
-                    </div>
-
-                    {slot.is_grand_finals && (
-                      <div className={styles.cardGFBadge}>
-                        <Trophy size={12} color="#fbbf24" />
-                        <span>Grand Finals</span>
+                        {showFreeOption && !isCompleted && !isFull && (
+                          <span className={styles.freeRibbon} style={{ marginLeft: 'auto' }}>
+                            <Sparkles size={10} /> FREE
+                          </span>
+                        )}
                       </div>
-                    )}
 
-                    {/* Price Line */}
-                    <div className={styles.cardPriceRow}>
-                      {isCompleted || isFull ? (
-                        <div className={styles.priceMeta}>REGISTRATION CLOSED</div>
-                      ) : isSemiFinals ? (
-                        <div className={styles.normalPriceTag} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.05rem' }}>₹{currentFee}</span>
-                          <span className={styles.priceMeta}>Squad Entry Fee</span>
-                        </div>
-                      ) : showFreeOption ? (
-                        <div className={styles.rewardAvailableText}>
-                          <Check size={13} color="#22c55e" /> Reward available
-                        </div>
-                      ) : (
-                        <div className={styles.normalPriceTag} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          {currentFee === 1 ? (
-                            <>
-                              <span style={{ textDecoration: 'line-through', color: '#71717a', fontSize: '0.92em', fontWeight: 600 }}>₹{slot.entry_fee && slot.entry_fee !== 1 ? slot.entry_fee : (effectiveEntryFee !== 1 ? effectiveEntryFee : 50)}</span>
-                              <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.05em' }}>₹1</span>
-                              <span className={styles.priceMeta}>/ 3 Matches</span>
-                            </>
-                          ) : (
-                            <>₹{currentFee} <span className={styles.priceMeta}>/ 3 Matches</span></>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* 3-cell match timings grid OR 3-map rotation showcase for Semi Finals */}
-                    {isSemiFinals ? (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', margin: '0.65rem 0' }}>
-                        <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.45rem', textAlign: 'center' }}>
-                          <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#fbbf24' }}>2 MATCHES</div>
-                          <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>ERANGEL</div>
-                        </div>
-                        <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.45rem', textAlign: 'center' }}>
-                          <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#fbbf24' }}>2 MATCHES</div>
-                          <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>MIRAMAR</div>
-                        </div>
-                        <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.45rem', textAlign: 'center' }}>
-                          <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#fbbf24' }}>2 MATCHES</div>
-                          <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>RONDO</div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className={styles.matchCellsGrid}>
-                        {matchTimes.map((m, idx) => (
-                          <div key={idx} className={styles.matchCellOpen}>
-                            <div className={styles.matchCellLabelOpen}>
-                              MATCH {idx + 1}
+                      {/* Time Label (Large) */}
+                      <div className={styles.cardTime}>
+                        {isSemiFinals ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#fbbf24', letterSpacing: '0.02em', lineHeight: 1.1 }}>
+                              {getBgqsWeekDateDisplay(slot.date)}
                             </div>
-                            <div className={styles.matchCellTime}>
-                              {m.time}
-                            </div>
-                            <div className={styles.matchCellMap}>
-                              {m.map}
+                            <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#94a3b8' }}>
+                              Saturday &amp; Sunday
                             </div>
                           </div>
-                        ))}
+                        ) : (
+                          getSlotWindowOnly(slot.time_label)
+                        )}
                       </div>
-                    )}
 
-                    {/* Bottom Action Button (Pinned) */}
-                    <div className={styles.cardBottomAction}>
-                      {isCompleted || isFull ? (
-                        <button disabled className={styles.cardBtnDisabled}>
-                          REGISTRATION CLOSED
-                        </button>
-                      ) : showFreeOption ? (
-                        <button
-                          className={styles.cardBtnFreeOutline}
-                          onClick={() => handleFreeButtonClick(slot)}
-                          disabled={isBookingThis}
-                        >
-                          {isBookingThis ? (
-                            <><span className="spinner" /> REGISTERING...</>
-                          ) : (
-                            <><Sparkles size={13} /> Register Free</>
-                          )}
-                        </button>
-                      ) : isSemiFinals ? (
-                        <>
+                      {slot.is_grand_finals && (
+                        <div className={styles.cardGFBadge}>
+                          <Trophy size={12} color="#fbbf24" />
+                          <span>Grand Finals</span>
+                        </div>
+                      )}
+
+                      {/* Price Line */}
+                      <div
+                        className={styles.cardPriceRow}
+                        style={isSemiFinals ? { justifyContent: 'center', width: '100%' } : undefined}
+                      >
+                        {isSemiFinals ? (
+                          <div className={styles.normalPriceTag} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', width: '100%' }}>
+                            <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.05rem' }}>₹{currentFee}</span>
+                            <span className={styles.priceMeta}>Squad Entry Fee</span>
+                          </div>
+                        ) : isCompleted || isFull ? (
+                          <div className={styles.priceMeta}>REGISTRATION CLOSED</div>
+                        ) : showFreeOption ? (
+                          <div className={styles.rewardAvailableText}>
+                            <Check size={13} color="#22c55e" /> Reward available
+                          </div>
+                        ) : (
+                          <div className={styles.normalPriceTag} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            {currentFee === 1 ? (
+                              <>
+                                <span style={{ textDecoration: 'line-through', color: '#71717a', fontSize: '0.92em', fontWeight: 600 }}>₹{slot.entry_fee && slot.entry_fee !== 1 ? slot.entry_fee : (effectiveEntryFee !== 1 ? effectiveEntryFee : 50)}</span>
+                                <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.05em' }}>₹1</span>
+                                <span className={styles.priceMeta}>/ 3 Matches</span>
+                              </>
+                            ) : (
+                              <>₹{currentFee} <span className={styles.priceMeta}>/ 3 Matches</span></>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 3-cell match timings grid OR 2-chip format showcase */}
+                      {isSemiFinals ? (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', margin: '0.65rem 0', width: '100%' }}>
+                          <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
+                            <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>4 MATCHES</div>
+                            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GROUP STAGE</div>
+                            <div style={{ fontSize: '0.66rem', fontWeight: 600, color: '#94a3b8', marginTop: '2px' }}>7–9 PM</div>
+                          </div>
+                          <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
+                            <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>6 MATCHES</div>
+                            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GRAND FINALS</div>
+                            <div style={{ fontSize: '0.66rem', fontWeight: 600, color: '#94a3b8', marginTop: '2px' }}>7–10 PM</div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className={styles.matchCellsGrid}>
+                          {matchTimes.map((m, idx) => (
+                            <div key={idx} className={styles.matchCellOpen}>
+                              <div className={styles.matchCellLabelOpen}>
+                                MATCH {idx + 1}
+                              </div>
+                              <div className={styles.matchCellTime}>
+                                {m.time}
+                              </div>
+                              <div className={styles.matchCellMap}>
+                                {m.map}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Bottom Action Button (Pinned) */}
+                      <div className={styles.cardBottomAction} style={isSemiFinals ? { width: '100%' } : undefined}>
+                        {isCompleted || isFull ? (
+                          <button disabled className={styles.cardBtnDisabled}>
+                            REGISTRATION CLOSED
+                          </button>
+                        ) : showFreeOption ? (
                           <button
-                            className={styles.semiFinalsRegisterBtn}
+                            className={styles.cardBtnFreeOutline}
+                            onClick={() => handleFreeButtonClick(slot)}
+                            disabled={isBookingThis}
+                          >
+                            {isBookingThis ? (
+                              <><span className="spinner" /> REGISTERING...</>
+                            ) : (
+                              <><Sparkles size={13} /> Register Free</>
+                            )}
+                          </button>
+                        ) : isSemiFinals ? (
+                          <>
+                            <button
+                              className={styles.semiFinalsRegisterBtn}
+                              onClick={() => handleDirectBookSlot(slot, false)}
+                              disabled={isBookingThis}
+                            >
+                              {isBookingThis ? (
+                                <span className={styles.semiBtnLoading}>
+                                  <span className="spinner" /> REGISTERING...
+                                </span>
+                              ) : (
+                                <span className={styles.semiBtnTitle}>REGISTER • ₹{currentFee}</span>
+                              )}
+                            </button>
+                            <div className={styles.semiBottomTiming}>
+                              Match Timings: ~7:00 PM – 11:00 PM
+                            </div>
+                          </>
+                        ) : (
+                          <button
+                            className={styles.cardBtnNormal}
                             onClick={() => handleDirectBookSlot(slot, false)}
                             disabled={isBookingThis}
                           >
                             {isBookingThis ? (
-                              <span className={styles.semiBtnLoading}>
-                                <span className="spinner" /> REGISTERING...
+                              <><span className="spinner" /> REGISTERING...</>
+                            ) : isTestAccount && testModeEnabled ? (
+                              <><FlaskConical size={13} /> Register (Test Mode)</>
+                            ) : currentFee === 1 ? (
+                              <span>
+                                Register • <span style={{ textDecoration: 'line-through', opacity: 0.65, fontSize: '0.88em', marginRight: '2px' }}>₹{effectiveEntryFee !== 1 ? effectiveEntryFee : 50}</span> ₹1
                               </span>
                             ) : (
-                              <span className={styles.semiBtnTitle}>REGISTER • ₹{currentFee}</span>
+                              'Register'
                             )}
                           </button>
-                          <div className={styles.semiBottomTiming}>
-                            Match Timings: ~7:00 PM – 11:00 PM
-                          </div>
-                        </>
-                      ) : (
-                        <button
-                          className={styles.cardBtnNormal}
-                          onClick={() => handleDirectBookSlot(slot, false)}
-                          disabled={isBookingThis}
-                        >
-                          {isBookingThis ? (
-                            <><span className="spinner" /> REGISTERING...</>
-                          ) : isTestAccount && testModeEnabled ? (
-                            <><FlaskConical size={13} /> Register (Test Mode)</>
-                          ) : currentFee === 1 ? (
-                            <span>
-                              Register • <span style={{ textDecoration: 'line-through', opacity: 0.65, fontSize: '0.88em', marginRight: '2px' }}>₹{effectiveEntryFee !== 1 ? effectiveEntryFee : 50}</span> ₹1
-                            </span>
-                          ) : (
-                            'Register'
-                          )}
-                        </button>
-                      )}
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )
-              })}
+                  )
+                })}
+              </div>
             </div>
-          </div>
-        )})}
+          )
+        })}
 
         {/* ── HIGHLIGHTER SEPARATOR LINE (PROMINENT ON MOBILE) ── */}
         <div className={styles.slotHighlightSeparator} />
 
         {/* ── ON-PAGE FORMAT & ROADMAP SECTION (DIRECTLY UNDER SLOTS) ── */}
-        <section className={styles.onPageRoadmapSection}>
-          {/* ── SEMI FINALS FORMAT & GROUP STAGE DETAILS ── */}
+        <section id="format-info" className={styles.onPageRoadmapSection}>
+          {/* ── BGFS WEEKLY WAR FORMAT & GROUP STAGE STRUCTURE ── */}
           <div className={styles.roadmapSectionBlock}>
             <div className={styles.sectionTitleRow}>
               <h3 className={styles.sectionHeading}>
-                Semi Finals Format &amp; Group Stage Structure
+                BGQS Weekly War • Tournament Format
               </h3>
-              <span className={styles.sectionTagNeutral}>17 – 18 OCT 2026</span>
+              <span className={styles.sectionTagNeutral}>WEEK 1 • 5–6 DEC • ₹99 ENTRY</span>
             </div>
 
-            <div className={styles.formatOverviewBox}>
-              <div className={styles.formatItem}>
-                <div className={styles.formatIconWrap}>
-                  <Users size={16} color="#94a3b8" />
-                </div>
-                <div className={styles.formatInfo}>
-                  <h4>Dynamic Group Seeding</h4>
-                  <p>Groups are formed based on the total number of squads registered for Semi Finals.</p>
-                </div>
-              </div>
-
+            <div className={styles.formatOverviewBox} style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
               <div className={styles.formatItem}>
                 <div className={styles.formatIconWrap}>
                   <Swords size={16} color="#94a3b8" />
                 </div>
                 <div className={styles.formatInfo}>
-                  <h4>Round Robin Battles</h4>
-                  <p>Groups clash against each other in a structured round-robin schedule across both days.</p>
+                  <h4>Group Stage (Saturday • 4 Matches)</h4>
+                  <p>Registered squads are divided into 1–5 groups (max 20 teams per group) and play 4 Group Stage matches on Saturday. Top 16 teams advance to the Grand Finals.</p>
                 </div>
               </div>
 
@@ -966,120 +973,209 @@ function loadRazorpayScript(): Promise<boolean> {
                   <Target size={16} color="#94a3b8" />
                 </div>
                 <div className={styles.formatInfo}>
-                  <h4>6 Matches Per Squad</h4>
-                  <p>Every squad plays 6 total matches (2 Erangel, 2 Miramar, 2 Rondo) for Top 6 qualification.</p>
+                  <h4>Grand Finals (Sunday • 6 Matches)</h4>
+                  <p>The 16 Grand Finalists battle across 6 Finals matches on Sunday, for up to 10 matches total.</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ── OFFICIAL 3-MAP ROTATION SHOWCASE ── */}
+          {/* ── GROUP ALLOCATION & 16-FINALIST QUALIFICATION ── */}
           <div className={styles.roadmapSectionBlock}>
             <div className={styles.sectionTitleRow}>
               <h3 className={styles.sectionHeading}>
-                Official Map Rotation • 6 Matches Guaranteed
+                Group Allocation &amp; Qualification Structure
               </h3>
-              <span className={styles.sectionTagNeutral}>2 ERANGEL • 2 MIRAMAR • 2 RONDO</span>
+              <span className={styles.sectionTagNeutral}>16 GRAND FINALISTS</span>
             </div>
 
-            <div className={styles.mapShowcaseGrid}>
-              {/* Map 1: Erangel */}
-              <div className={styles.mapCard}>
-                <div className={styles.mapImageWrapper}>
-                  <img
-                    src="/images/maps/erangel.png"
-                    alt="Erangel Map"
-                    className={styles.mapImage}
-                  />
-                  <span className={styles.mapMatchesBadge}>2 MATCHES</span>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                gap: '0.75rem',
+              }}
+            >
+              {[
+                { teams: '1–20 Teams', groups: '1 Group', qual: 'Top 16 qualify' },
+                { teams: '21–40 Teams', groups: '2 Groups', qual: 'Top 8 per group' },
+                { teams: '41–60 Teams', groups: '3 Groups', qual: 'Top 5/group + 1 wildcard' },
+                { teams: '61–80 Teams', groups: '4 Groups', qual: 'Top 4 per group' },
+                { teams: '81–100 Teams', groups: '5 Groups', qual: 'Top 3/group + 1 wildcard' },
+              ].map((tier) => (
+                <div
+                  key={tier.teams}
+                  style={{
+                    background: '#141418',
+                    border: '1px solid #272730',
+                    borderRadius: '10px',
+                    padding: '0.85rem 1rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}
+                >
+                  <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#fbbf24', letterSpacing: '0.04em' }}>
+                    {tier.teams.toUpperCase()}
+                  </span>
+                  <strong style={{ fontSize: '0.95rem', color: '#f8fafc', fontWeight: 800 }}>
+                    {tier.groups}
+                  </strong>
+                  <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                    {tier.qual}
+                  </span>
                 </div>
-                <div className={styles.mapCardBody}>
-                  <div className={styles.mapHeaderRow}>
-                    <h4 className={styles.mapName}>ERANGEL</h4>
-                    <span className={styles.mapDim}>8x8 KM</span>
-                  </div>
-                  <p className={styles.mapDesc}>
-                    Classic tactical combat. Iconic compound holds, bridge defenses, and intense Pochinki &amp; Rozhok rotations.
-                  </p>
-                </div>
-              </div>
-
-              {/* Map 2: Miramar */}
-              <div className={styles.mapCard}>
-                <div className={styles.mapImageWrapper}>
-                  <img
-                    src="/images/maps/miramar.png"
-                    alt="Miramar Map"
-                    className={styles.mapImage}
-                  />
-                  <span className={styles.mapMatchesBadge}>2 MATCHES</span>
-                </div>
-                <div className={styles.mapCardBody}>
-                  <div className={styles.mapHeaderRow}>
-                    <h4 className={styles.mapName}>MIRAMAR</h4>
-                    <span className={styles.mapDim}>8x8 KM</span>
-                  </div>
-                  <p className={styles.mapDesc}>
-                    Rugged desert terrain. High-ground ridge supremacy, long-range sniper duels, and open-terrain vehicle rotations.
-                  </p>
-                </div>
-              </div>
-
-              {/* Map 3: Rondo */}
-              <div className={styles.mapCard}>
-                <div className={styles.mapImageWrapper}>
-                  <img
-                    src="/images/maps/rondo.png"
-                    alt="Rondo Map"
-                    className={styles.mapImage}
-                  />
-                  <span className={styles.mapMatchesBadge}>2 MATCHES</span>
-                </div>
-                <div className={styles.mapCardBody}>
-                  <div className={styles.mapHeaderRow}>
-                    <h4 className={styles.mapName}>RONDO</h4>
-                    <span className={styles.mapDim}>8x8 KM</span>
-                  </div>
-                  <p className={styles.mapDesc}>
-                    Dynamic modern warfare. Jadena City urban heights, escalators, bamboo forests, and high-intensity close combat.
-                  </p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* ── GRAND FINALS 16-TEAM ROSTER EQUATION ── */}
+          {/* ── MATCH COUNT & PRIZE EQUATION ── */}
           <div className={styles.finalsFormulaBar}>
             <div className={styles.formulaInputsRow}>
               <div className={styles.formulaItem}>
-                <span className={styles.formulaVal}>8 TEAMS</span>
-                <span className={styles.formulaLabel}>League Top 8</span>
+                <span className={styles.formulaVal}>4 MATCHES</span>
+                <span className={styles.formulaLabel}>Saturday: Group Stage</span>
               </div>
               <span className={styles.formulaOperator}>+</span>
               <div className={styles.formulaItem}>
-                <span className={styles.formulaVal}>6 TEAMS</span>
-                <span className={styles.formulaLabel}>Semi Finals Top 6</span>
+                <span className={styles.formulaVal}>6 MATCHES</span>
+                <span className={styles.formulaLabel}>Sunday: Grand Finals</span>
               </div>
-              <span className={styles.formulaOperator}>+</span>
+              <span className={styles.formulaOperator}>=</span>
               <div className={styles.formulaItem}>
-                <span className={styles.formulaVal}>2 TEAMS</span>
-                <span className={styles.formulaLabel}>Wildcard Entries</span>
+                <span className={styles.formulaVal}>UP TO 10</span>
+                <span className={styles.formulaLabel}>Total Matches</span>
               </div>
             </div>
-            <span className={styles.formulaEquals}>=</span>
+            <span className={styles.formulaEquals}>→</span>
             <div className={styles.formulaResultBox}>
-              <span className={styles.formulaResultVal}>16 GRAND FINALISTS</span>
-              <span className={styles.formulaResultLabel}>Grand Finals • 24–25 OCT 2026</span>
+              <span className={styles.formulaResultVal}>₹1,500 + TROPHY</span>
+              <span className={styles.formulaResultLabel}>+ Free BGQS Season 2 Semifinal Slot</span>
             </div>
           </div>
 
-          {/* ── SEMI FINALS HERO HEADER ── */}
-          <div className={styles.onPageRoadmapHero}>
-            <div className={styles.onPageRoadmapHeaderContent}>
-              <h2 className={styles.onPageRoadmapTitle}>ONE LAST CHANCE TO QUALIFY FOR GRAND FINALS</h2>
-              <p className={styles.onPageRoadmapDesc}>
-                Dynamic Round Robin Groups • 6 Matches (2 Erangel, 2 Miramar, 2 Rondo) • Top 6 teams qualify for the Grand Finals on 24–25 Oct 2026. Open for all squads to register!
-              </p>
+          {/* ── MAP ROTATION (GROUP STAGE & GRAND FINALS) ── */}
+          <div className={styles.roadmapSectionBlock}>
+            <div className={styles.sectionTitleRow}>
+              <h3 className={styles.sectionHeading}>
+                Official Map Rotation
+              </h3>
+              <span className={styles.sectionTagNeutral}>SATURDAY 4 MATCHES • SUNDAY 6 MATCHES</span>
+            </div>
+
+            {/* Group Stage: 4 Matches */}
+            <div style={{ marginBottom: '1.5rem' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#fbbf24', letterSpacing: '0.06em', marginBottom: '0.65rem', textTransform: 'uppercase' }}>
+                Group Stage (Saturday • 4 Matches)
+              </div>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                {[
+                  { match: 'MATCH 1', map: 'RONDO', img: '/images/maps/rondo.png' },
+                  { match: 'MATCH 2', map: 'ERANGEL', img: '/images/maps/erangel.png' },
+                  { match: 'MATCH 3', map: 'ERANGEL', img: '/images/maps/erangel.png' },
+                  { match: 'MATCH 4', map: 'MIRAMAR', img: '/images/maps/miramar.png' },
+                ].map((item) => (
+                  <div key={`gs-${item.match}`} className={styles.mapCard}>
+                    <div className={styles.mapImageWrapper}>
+                      <img src={item.img} alt={item.map} className={styles.mapImage} />
+                      <span className={styles.mapMatchesBadge}>{item.match}</span>
+                    </div>
+                    <div className={styles.mapCardBody}>
+                      <div className={styles.mapHeaderRow}>
+                        <h4 className={styles.mapName}>{item.map}</h4>
+                        <span className={styles.mapDim}>8x8 KM</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Grand Finals: 6 Matches */}
+            <div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#fbbf24', letterSpacing: '0.06em', marginBottom: '0.65rem', textTransform: 'uppercase' }}>
+                Grand Finals (Sunday • 6 Matches)
+              </div>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                {[
+                  { match: 'MATCH 1', map: 'RONDO', img: '/images/maps/rondo.png' },
+                  { match: 'MATCH 2', map: 'ERANGEL', img: '/images/maps/erangel.png' },
+                  { match: 'MATCH 3', map: 'ERANGEL', img: '/images/maps/erangel.png' },
+                  { match: 'MATCH 4', map: 'ERANGEL', img: '/images/maps/erangel.png' },
+                  { match: 'MATCH 5', map: 'MIRAMAR', img: '/images/maps/miramar.png' },
+                  { match: 'MATCH 6', map: 'MIRAMAR', img: '/images/maps/miramar.png' },
+                ].map((item) => (
+                  <div key={`gf-${item.match}`} className={styles.mapCard}>
+                    <div className={styles.mapImageWrapper}>
+                      <img src={item.img} alt={item.map} className={styles.mapImage} />
+                      <span className={styles.mapMatchesBadge}>{item.match}</span>
+                    </div>
+                    <div className={styles.mapCardBody}>
+                      <div className={styles.mapHeaderRow}>
+                        <h4 className={styles.mapName}>{item.map}</h4>
+                        <span className={styles.mapDim}>8x8 KM</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* ── WHY CHOOSE US? PERKS ── */}
+          <div className={styles.roadmapSectionBlock}>
+            <div className={styles.sectionTitleRow}>
+              <h3 className={styles.sectionHeading}>
+                Why Choose Us?
+              </h3>
+              <span className={styles.sectionTagNeutral}>TOURNAMENT PERKS</span>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                gap: '0.75rem',
+              }}
+            >
+              {[
+                { title: 'Live Streamed with Dedicated Caster', desc: 'Finals broadcast live with dedicated commentary.' },
+                { title: '₹1,500 Prize Pool + Physical Trophy', desc: 'Cash prize pool plus an official physical trophy for the winner.' },
+                { title: 'Free BGQS Season 2 Semifinal Slot', desc: 'Weekly champion earns a direct semifinal slot in Season 2.' },
+                { title: 'Published Standings & Team Profiles', desc: 'All scores, standings, and team photos featured on the website.' },
+              ].map((perk) => (
+                <div
+                  key={perk.title}
+                  style={{
+                    background: '#141418',
+                    border: '1px solid rgba(251, 191, 36, 0.25)',
+                    borderRadius: '10px',
+                    padding: '0.95rem 1.1rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}
+                >
+                  <strong style={{ fontSize: '0.92rem', color: '#fbbf24', fontWeight: 800 }}>
+                    {perk.title}
+                  </strong>
+                  <span style={{ fontSize: '0.8rem', color: '#cbd5e1', lineHeight: 1.45 }}>
+                    {perk.desc}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -1087,62 +1183,62 @@ function loadRazorpayScript(): Promise<boolean> {
           <div className={styles.roadmapSectionBlock}>
             <div className={styles.sectionTitleRow}>
               <h3 className={styles.sectionHeading}>
-                Tournament Roadmap &amp; Qualification Path
+                BGQS Weekly War Roadmap
               </h3>
-              <span className={styles.sectionTagNeutral}>16 GRAND FINALISTS TOTAL</span>
+              <span className={styles.sectionTagNeutral}>WEEK 1 • 5–6 DECEMBER</span>
             </div>
 
             <div className={styles.roadmapGrid}>
               {/* Step 1 */}
-              <div className={styles.roadmapCardFinals}>
+              <div className={styles.roadmapCard}>
                 <div className={styles.roadmapCardTop}>
                   <span className={styles.stepNum}>STEP 01</span>
-                  <span className={styles.badgeGold}>DIRECT TO FINALS</span>
+                  <span className={styles.badgeNeutral}>₹99 / TEAM</span>
                 </div>
-                <h4 className={styles.roadmapCardTitle}>Top 8 Direct Finalists</h4>
+                <h4 className={styles.roadmapCardTitle}>Squad Registration</h4>
                 <p className={styles.roadmapCardText}>
-                  Top 8 teams from official league standings qualify directly for Grand Finals (24–25 Oct 2026).
+                  Register your BGMI squad via Razorpay. Squads are grouped into 1–5 groups (20 teams max per group).
                 </p>
-                <div className={styles.stepFootNoteGold}>8 Teams Guaranteed</div>
+                <div className={styles.stepFootNote}>₹99 Entry • 1–5 Groups</div>
               </div>
 
               {/* Step 2 */}
               <div className={styles.roadmapCard}>
                 <div className={styles.roadmapCardTop}>
                   <span className={styles.stepNum}>STEP 02</span>
-                  <span className={styles.badgeNeutral}>SEEDED IN SEMIS</span>
+                  <span className={styles.badgeNeutral}>SATURDAY • 4 MATCHES</span>
                 </div>
-                <h4 className={styles.roadmapCardTitle}>Teams 9–16 Seeded</h4>
+                <h4 className={styles.roadmapCardTitle}>Group Stage</h4>
                 <p className={styles.roadmapCardText}>
-                  Teams finishing #9 to #16 in the league stage receive seeded semi-finals entry.
+                  Every participating team plays 4 Group Stage matches on Saturday. Wildcard slot goes to the highest-ranked non-qualifier.
                 </p>
-                <div className={styles.stepFootNote}>8 Seeded Squads</div>
+                <div className={styles.stepFootNote}>Saturday • All Squads</div>
               </div>
 
               {/* Step 3 */}
-              <div className={styles.roadmapCard}>
+              <div className={styles.roadmapCardFinals}>
                 <div className={styles.roadmapCardTop}>
                   <span className={styles.stepNum}>STEP 03</span>
-                  <span className={styles.badgeNeutral}>OPEN ENTRY</span>
+                  <span className={styles.badgeGold}>SUNDAY • 6 MATCHES</span>
                 </div>
-                <h4 className={styles.roadmapCardTitle}>Open Challenger Entry</h4>
+                <h4 className={styles.roadmapCardTitle}>Grand Finals</h4>
                 <p className={styles.roadmapCardText}>
-                  Any squad can book a Semi Finals slot and fight for a Grand Finals ticket.
+                  Top 16 qualified teams battle across 6 Grand Finals matches on Sunday (up to 10 matches total), streamed live with a caster.
                 </p>
-                <div className={styles.stepFootNote}>Open For All Squads</div>
+                <div className={styles.stepFootNoteGold}>Sunday • 16 Finalists</div>
               </div>
 
               {/* Step 4 */}
               <div className={styles.roadmapCardFinals}>
                 <div className={styles.roadmapCardTop}>
                   <span className={styles.stepNum}>STEP 04</span>
-                  <span className={styles.badgeGold}>TOP 6 ADVANCE</span>
+                  <span className={styles.badgeGold}>S2 SEMIFINALS</span>
                 </div>
-                <h4 className={styles.roadmapCardTitle}>Top 6 Advance to Finals</h4>
+                <h4 className={styles.roadmapCardTitle}>Weekly Champion</h4>
                 <p className={styles.roadmapCardText}>
-                  The Top 6 teams from the Semi Finals group stage advance to the Grand Finals (24–25 Oct 2026).
+                  Winning squad takes home ₹1,500 prize pool, the physical trophy, and a FREE Direct Semifinal Slot in BGQS Season 2.
                 </p>
-                <div className={styles.stepFootNoteGold}>Top 6 Reach Finals</div>
+                <div className={styles.stepFootNoteGold}>Prize + Trophy + S2 Slot</div>
               </div>
             </div>
           </div>
@@ -1169,7 +1265,7 @@ function loadRazorpayScript(): Promise<boolean> {
             <div className={styles.modalSlotPreview}>
               <div className={styles.previewTime}>
                 {confirmFreeSlot.time_label && confirmFreeSlot.time_label.toLowerCase().includes('semi')
-                  ? 'Semi Finals • 17–18 OCT 2026'
+                  ? 'Week 1 • 5–6 DEC 2026'
                   : getSlotWindowOnly(confirmFreeSlot.time_label)}
               </div>
               <div className={styles.previewDate}>{fmtDateHeader(confirmFreeSlot.date)}</div>

@@ -159,9 +159,9 @@ export function isSemiFinalsSlot(
 ): boolean {
   if (!slot) return false
   const label = (slot.time_label || '').toLowerCase()
-  if (label.includes('semi')) return true
+  if (label.includes('semi') || label.includes('bgqs') || label.includes('week')) return true
   const date = (slot.date || '').split('T')[0].trim()
-  if (date === '2026-10-17' || date === '2026-10-18' || date === '2026-10-10' || date === '2026-10-11') return true
+  if (date === '2026-10-17' || date === '2026-10-18' || date === '2026-10-10' || date === '2026-10-11' || date >= '2026-12-01') return true
   if ((slot.capacity || 0) >= 999) return true
   return false
 }

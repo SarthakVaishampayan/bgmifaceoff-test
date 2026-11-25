@@ -33,7 +33,7 @@ export default function Navbar() {
 
   const navLinks = [
     { href: '/', label: 'Home' },
-    { href: '/slots', label: 'Registration' },
+    { href: '/slots', label: 'Registration (BGQS)' },
     { href: '/leaderboard', label: 'Leaderboard' },
   ]
 

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import '../styles/globals.css'
 import Navbar from '@/components/Navbar'
 import ConditionalFooter from '@/components/ConditionalFooter'
-import PageLoader from '@/components/PageLoader'
+import BgqsPageLoader from '@/components/BgqsPageLoader'
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -49,7 +49,7 @@ export default function RootLayout({
         <link rel="preload" as="image" href="/images/homepagewallpaper.jpg" />
       </head>
       <body>
-        <PageLoader />
+        <BgqsPageLoader />
         <Navbar />
         {children}
         <ConditionalFooter />

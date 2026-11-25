@@ -1,0 +1,215 @@
+.section {
+  background-color: #111111;
+  padding: 3.5rem 0 2.5rem;
+}
+
+.heading {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fbbf24;
+  margin-bottom: 1.25rem;
+}
+
+.track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(230px, 1fr));
+  gap: 1.15rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 0.5rem;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  scroll-snap-align: start;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+  box-shadow: 0 12px 30px -10px rgba(251, 191, 36, 0.2);
+  transform: translateY(-2px);
+}
+
+.artwork {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.88;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b0b0b;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.artworkGrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+
+.accent_gold {
+  background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.22) 0%, #1a150b 70%, #111111 100%);
+  color: #fbbf24;
+}
+
+.accent_blue {
+  background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24) 0%, #0d192b 70%, #111111 100%);
+  color: #60a5fa;
+}
+
+.accent_crimson {
+  background: radial-gradient(circle at 50% 35%, rgba(220, 38, 38, 0.24) 0%, #240e12 70%, #111111 100%);
+  color: #f87171;
+}
+
+.accent_emerald {
+  background: radial-gradient(circle at 50% 35%, rgba(34, 197, 94, 0.22) 0%, #0d2117 70%, #111111 100%);
+  color: #4ade80;
+}
+
+.badge {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  z-index: 2;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e5e7eb;
+}
+
+.iconWrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.comingSoon {
+  position: relative;
+  z-index: 1;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0 0.2rem 0.15rem;
+}
+
+.title {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.3rem;
+  line-height: 1.3;
+}
+
+.entryType {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #22c55e;
+  margin-bottom: 0.95rem;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: auto;
+}
+
+.metaLabel {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #888888;
+}
+
+.metaValue {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #e5e7eb;
+}
+
+.navRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.navBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d1d5db;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.navBtn:hover {
+  background: #242424;
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fbbf24;
+}
+
+@media (max-width: 1024px) {
+  .track {
+    grid-template-columns: repeat(4, minmax(250px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 2.5rem 0 2rem;
+  }
+
+  .track {
+    grid-template-columns: repeat(4, minmax(235px, 1fr));
+  }
+}

@@ -104,8 +104,8 @@ export default function LeaderboardClient({
     return completedSlot ? completedSlot.slot_id : (activeSlots[0]?.slot_id || '')
   }, [initialSlotId, activeSlots])
 
-  const [viewMode, setViewMode] = useState<'overall' | 'slot'>(
-    initialSlotId || initialTab === 'slot' ? 'slot' : 'overall'
+  const [viewMode, setViewMode] = useState<'bgqs' | 'overall' | 'slot'>(
+    initialTab === 'slot' ? 'overall' : 'bgqs'
   )
   const [selectedSlotId, setSelectedSlotId] = useState<string>(
     initialSlotId || defaultSlotId
@@ -116,13 +116,56 @@ export default function LeaderboardClient({
   const handleParamsChange = useCallback((urlSlotId: string | null, urlTab: string | null) => {
     if (urlSlotId) {
       setSelectedSlotId(urlSlotId)
-      setViewMode('slot')
-    } else if (urlTab === 'slot') {
-      setViewMode('slot')
-    } else if (urlTab === 'overall') {
+      setViewMode('overall')
+    } else if (urlTab === 'season1' || urlTab === 'slot' || urlTab === 'overall') {
       setViewMode('overall')
     }
   }, [])
+
+  // Compute simple BGQS Weekly Leaderboard from matches in BGQS slots (date >= 2026-12-01 or bgqs/week label)
+  const bgqsRows = useMemo(() => {
+    const map = new Map<string, {
+      team_id: string
+      team_name: string
+      matches_played: number
+      wwcd: number
+      position_points: number
+      finishes: number
+      total_points: number
+    }>()
+
+    allMatches.forEach((m) => {
+      const slotDate = (m.slots?.date || '').split('T')[0].trim()
+      const slotLabel = (m.slots?.time_label || '').toLowerCase()
+      const isBgqs = slotDate >= '2026-12-01' || slotLabel.includes('bgqs') || slotLabel.includes('week')
+      if (!isBgqs) return
+
+      const existing = map.get(m.team_id) || {
+        team_id: m.team_id,
+        team_name: m.teams?.team_name || 'Unknown Squad',
+        matches_played: 0,
+        wwcd: 0,
+        position_points: 0,
+        finishes: 0,
+        total_points: 0,
+      }
+      existing.matches_played += 1
+      if (m.placement === 1) existing.wwcd += 1
+      existing.position_points += m.placement_points ?? 0
+      existing.finishes += m.kills ?? 0
+      existing.total_points += m.total_points ?? 0
+      map.set(m.team_id, existing)
+    })
+
+    const sorted = Array.from(map.values()).sort((a, b) => {
+      if (b.total_points !== a.total_points) return b.total_points - a.total_points
+      return b.finishes - a.finishes
+    })
+
+    return sorted
+      .filter((r) => !search.trim() || r.team_name.toLowerCase().includes(search.trim().toLowerCase()))
+      .map((r, idx) => ({ ...r, rank: idx + 1 }))
+  }, [allMatches, search])
 
   // Slots filtered by "My Slots" toggle
   const filteredSlots = useMemo(() => {
@@ -360,15 +403,13 @@ export default function LeaderboardClient({
             </p>
           </div>
           <div className={styles.headerRight}>
-            {viewMode === 'overall' && (
-              <input
-                type="text"
-                className={styles.searchInput}
-                placeholder="🔍 Search team name..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-              />
-            )}
+            <input
+              type="text"
+              className={styles.searchInput}
+              placeholder="🔍 Search team name..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
           </div>
         </div>
 
@@ -379,6 +420,42 @@ export default function LeaderboardClient({
 
         {/* View Mode Switcher Tabs */}
         <div className={styles.tabGroup} role="tablist" aria-label="Leaderboard View Mode" style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
+          <button
+            id="btn-bgqs-standings"
+            role="tab"
+            aria-selected={viewMode === 'bgqs'}
+            type="button"
+            onClick={() => setViewMode('bgqs')}
+            className={`${styles.tabBtn} ${viewMode === 'bgqs' ? styles.tabActive : ''}`}
+            style={{
+              flex: '1 1 240px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              padding: '12px 16px',
+              borderRadius: '8px',
+              background: viewMode === 'bgqs' ? '#facc15' : '#1c1c1c',
+              color: viewMode === 'bgqs' ? '#000000' : '#cccccc',
+              border: viewMode === 'bgqs' ? '1px solid #facc15' : '1px solid #2a2a2a',
+              fontWeight: 700,
+              fontSize: '13px',
+              fontFamily: 'Inter, sans-serif',
+              cursor: 'pointer',
+              letterSpacing: '0.04em',
+              textTransform: 'uppercase',
+              boxShadow: viewMode === 'bgqs' ? '0 2px 10px rgba(250, 204, 21, 0.25)' : 'none',
+              transition: 'all 0.2s ease',
+              minHeight: '46px',
+              touchAction: 'manipulation',
+              WebkitTapHighlightColor: 'transparent',
+              userSelect: 'none',
+            }}
+          >
+            <Trophy size={16} color={viewMode === 'bgqs' ? '#000000' : '#facc15'} style={{ pointerEvents: 'none', flexShrink: 0 }} />
+            <span style={{ pointerEvents: 'none' }}>BGQS WEEKLY LEADERBOARD</span>
+          </button>
+
           <button
             id="btn-overall-standings"
             role="tab"
@@ -411,46 +488,52 @@ export default function LeaderboardClient({
               userSelect: 'none',
             }}
           >
-            <Trophy size={16} color={viewMode === 'overall' ? '#000000' : '#facc15'} style={{ pointerEvents: 'none', flexShrink: 0 }} />
-            <span style={{ pointerEvents: 'none' }}>OVERALL STANDINGS (BEST 6 SLOTS)</span>
-          </button>
-
-          <button
-            id="btn-slot-results"
-            role="tab"
-            aria-selected={viewMode === 'slot'}
-            type="button"
-            onClick={() => setViewMode('slot')}
-            className={`${styles.tabBtn} ${viewMode === 'slot' ? styles.tabActive : ''}`}
-            style={{
-              flex: '1 1 240px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              padding: '12px 16px',
-              borderRadius: '8px',
-              background: viewMode === 'slot' ? '#facc15' : '#1c1c1c',
-              color: viewMode === 'slot' ? '#000000' : '#cccccc',
-              border: viewMode === 'slot' ? '1px solid #facc15' : '1px solid #2a2a2a',
-              fontWeight: 700,
-              fontSize: '13px',
-              fontFamily: 'Inter, sans-serif',
-              cursor: 'pointer',
-              letterSpacing: '0.04em',
-              textTransform: 'uppercase',
-              boxShadow: viewMode === 'slot' ? '0 2px 10px rgba(250, 204, 21, 0.25)' : 'none',
-              transition: 'all 0.2s ease',
-              minHeight: '46px',
-              touchAction: 'manipulation',
-              WebkitTapHighlightColor: 'transparent',
-              userSelect: 'none',
-            }}
-          >
-            <Layers size={16} color={viewMode === 'slot' ? '#000000' : '#facc15'} style={{ pointerEvents: 'none', flexShrink: 0 }} />
-            <span style={{ pointerEvents: 'none' }}>SLOT RESULTS (3 MATCHES)</span>
+            <Layers size={16} color={viewMode === 'overall' ? '#000000' : '#facc15'} style={{ pointerEvents: 'none', flexShrink: 0 }} />
+            <span style={{ pointerEvents: 'none' }}>BGFS SEASON 1 LEADERBOARD</span>
           </button>
         </div>
+
+        {/* ── MODE 1: BGQS WEEKLY LEADERBOARD (PRIMARY) ── */}
+        {viewMode === 'bgqs' && (
+          <div className={styles.tableWrapper}>
+            <div className="table-wrapper">
+              <table>
+                <thead style={{ background: '#161616' }}>
+                  <tr style={{ background: '#161616', borderBottom: '1px solid #2a2a2a' }}>
+                    <th style={{ background: '#161616', color: '#facc15', padding: '14px 16px', textTransform: 'uppercase', fontWeight: 800, fontSize: '12px', letterSpacing: '0.08em', borderBottom: '1px solid #2a2a2a', width: '64px' }}>RANK</th>
+                    <th style={{ background: '#161616', color: '#facc15', padding: '14px 16px', textTransform: 'uppercase', fontWeight: 800, fontSize: '12px', letterSpacing: '0.08em', borderBottom: '1px solid #2a2a2a' }}>TEAM NAME</th>
+                    <th style={{ background: '#161616', color: '#facc15', padding: '14px 16px', textTransform: 'uppercase', fontWeight: 800, fontSize: '12px', letterSpacing: '0.08em', borderBottom: '1px solid #2a2a2a', textAlign: 'center' }}>MATCHES</th>
+                    <th style={{ background: '#161616', color: '#facc15', padding: '14px 16px', textTransform: 'uppercase', fontWeight: 800, fontSize: '12px', letterSpacing: '0.08em', borderBottom: '1px solid #2a2a2a', textAlign: 'center' }}>WWCD</th>
+                    <th style={{ background: '#161616', color: '#facc15', padding: '14px 16px', textTransform: 'uppercase', fontWeight: 800, fontSize: '12px', letterSpacing: '0.08em', borderBottom: '1px solid #2a2a2a', textAlign: 'center' }}>POS PTS</th>
+                    <th style={{ background: '#161616', color: '#facc15', padding: '14px 16px', textTransform: 'uppercase', fontWeight: 800, fontSize: '12px', letterSpacing: '0.08em', borderBottom: '1px solid #2a2a2a', textAlign: 'center' }}>FINISHES</th>
+                    <th style={{ background: '#161616', color: '#facc15', padding: '14px 16px', textTransform: 'uppercase', fontWeight: 800, fontSize: '12px', letterSpacing: '0.08em', borderBottom: '1px solid #2a2a2a', textAlign: 'right' }}>TOTAL PTS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bgqsRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '3rem 1rem', color: '#94a3b8' }}>
+                        No BGQS matches played yet. Standings will appear here as soon as Week 1 matches are scored.
+                      </td>
+                    </tr>
+                  ) : (
+                    bgqsRows.map((row) => (
+                      <tr key={row.team_id} style={{ borderBottom: '1px solid #222222' }}>
+                        <td style={{ padding: '14px 16px', fontWeight: 800, color: row.rank <= 3 ? '#facc15' : '#e5e7eb' }}>#{row.rank}</td>
+                        <td style={{ padding: '14px 16px', fontWeight: 700, color: '#ffffff' }}>{row.team_name}</td>
+                        <td style={{ padding: '14px 16px', textAlign: 'center', color: '#cbd5e1' }}>{row.matches_played}</td>
+                        <td style={{ padding: '14px 16px', textAlign: 'center', color: '#fbbf24', fontWeight: 700 }}>{row.wwcd}</td>
+                        <td style={{ padding: '14px 16px', textAlign: 'center', color: '#cbd5e1' }}>{row.position_points}</td>
+                        <td style={{ padding: '14px 16px', textAlign: 'center', color: '#cbd5e1' }}>{row.finishes}</td>
+                        <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 900, color: '#facc15', fontSize: '1rem' }}>{row.total_points}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {/* ── MODE 1: OVERALL STANDINGS (BEST 5 SLOTS) ── */}
         {viewMode === 'overall' && (

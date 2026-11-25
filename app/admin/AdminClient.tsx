@@ -76,7 +76,7 @@ export default function AdminClient({ userRole = 'admin', slots: initialSlots, t
   const todayStr = getTodayStr()
   const tomorrowStr = getTomorrowStr()
   const dayAfterStr = getDayAfterStr()
-  const [selectedDate, setSelectedDate] = useState('2026-10-17')
+  const [selectedDate, setSelectedDate] = useState('2026-12-05')
   const [adminEmail, setAdminEmail] = useState('')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -2871,14 +2871,16 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
     setLoadingPresetId(null)
   }
 
-  // ── SPECIAL SEMI FINALS (17–18 OCT 2026) SLOT HELPERS & ACTIONS ──
-  const semiFinalsSlot = slots.find((s: any) =>
-    s.date === '2026-10-17' ||
-    s.date === '2026-10-18' ||
-    s.date === '2026-10-10' ||
-    (s.time_label && s.time_label.toLowerCase().includes('semi')) ||
-    (s.capacity || 0) >= 999
-  )
+  // ── BGQS WEEKLY SLOTS (4 WEEKS) HELPERS & ACTIONS ──
+  const BGQS_WEEKS = [
+    { date: '2026-12-05', label: 'BGQS Week 1 (5–6 Dec)', title: 'BGQS Week 1 • 5–6 Dec 2026' },
+    { date: '2026-12-12', label: 'BGQS Week 2 (12–13 Dec)', title: 'BGQS Week 2 • 12–13 Dec 2026' },
+    { date: '2026-12-19', label: 'BGQS Week 3 (19–20 Dec)', title: 'BGQS Week 3 • 19–20 Dec 2026' },
+    { date: '2026-12-26', label: 'BGQS Week 4 (26–27 Dec)', title: 'BGQS Week 4 • 26–27 Dec 2026' },
+  ]
+  const activeBgqsWeek = BGQS_WEEKS.find(w => w.date === selectedDate) || BGQS_WEEKS[0]
+
+  const semiFinalsSlot = slots.find((s: any) => s.date === selectedDate && (s.date >= '2026-12-01' || (s.time_label && s.time_label.toLowerCase().includes('bgqs'))))
 
   const semiFinalsBookings = useMemo(() => {
     if (!semiFinalsSlot) return []
@@ -2902,7 +2904,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
     setLoadingPresetId(999)
     setMsg('')
     const whatsappLink = semiFinalsForm.whatsapp_link !== undefined ? semiFinalsForm.whatsapp_link.trim() : (semiFinalsSlot?.whatsapp_link || null)
-    const entryFee = semiFinalsForm.entry_fee !== undefined ? semiFinalsForm.entry_fee : (semiFinalsSlot?.entry_fee ?? defaultEntryFee)
+    const entryFee = semiFinalsForm.entry_fee !== undefined ? semiFinalsForm.entry_fee : (semiFinalsSlot?.entry_fee ?? 99)
 
     if (semiFinalsSlot) {
       const { data, error } = await supabase
@@ -2921,13 +2923,13 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
       if (data && setSlots) {
         setSlots((prev: any[]) => prev.map((s: any) => s.slot_id === data.slot_id ? data : s))
       }
-      setMsg('✅ Semi Finals Stage (17–18 Oct 2026) is now OPEN for squad registrations!')
+      setMsg(`✅ ${activeBgqsWeek.title} is now OPEN for squad registrations!`)
     } else {
       const { data, error } = await supabase
         .from('slots')
         .insert({
-          date: '2026-10-17',
-          time_label: 'Semi Finals Stage • 17–18 Oct 2026',
+          date: selectedDate,
+          time_label: activeBgqsWeek.title,
           capacity: 9999,
           teams_booked_count: 0,
           entry_fee: entryFee,
@@ -2942,7 +2944,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
       if (data && setSlots) {
         setSlots((prev: any[]) => [...prev, data])
       }
-      setMsg('✅ Semi Finals Stage (17–18 Oct 2026) created and OPEN for squad registrations!')
+      setMsg(`✅ ${activeBgqsWeek.title} created and OPEN for squad registrations!`)
     }
     setLoadingPresetId(null)
   }
@@ -2961,7 +2963,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
     if (data && setSlots) {
       setSlots((prev: any[]) => prev.map((s: any) => s.slot_id === data.slot_id ? data : s))
     }
-    setMsg('✅ Semi Finals Stage CLOSED to new registrations')
+    setMsg(`✅ ${activeBgqsWeek.title} CLOSED to new registrations`)
     setLoadingPresetId(null)
   }
 
@@ -2969,7 +2971,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
     if (!semiFinalsSlot) return
     setLoadingPresetId(999)
     if ((semiFinalsSlot.teams_booked_count || 0) > 0) {
-      if (!confirm(`Warning: Semi Finals has ${semiFinalsSlot.teams_booked_count} registered teams. Changing to NOT OPEN will close new registrations. Proceed?`)) {
+      if (!confirm(`Warning: ${activeBgqsWeek.title} has ${semiFinalsSlot.teams_booked_count} registered teams. Changing to NOT OPEN will close new registrations. Proceed?`)) {
         setLoadingPresetId(null)
         return
       }
@@ -2983,7 +2985,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
       if (data && setSlots) {
         setSlots((prev: any[]) => prev.map((s: any) => s.slot_id === data.slot_id ? data : s))
       }
-      setMsg('⚠️ Semi Finals marked as closed (bookings exist).')
+      setMsg(`⚠️ ${activeBgqsWeek.title} marked as closed (bookings exist).`)
       setLoadingPresetId(null)
       return
     }
@@ -3000,7 +3002,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
       if (setSlots) {
         setSlots((prev: any[]) => prev.filter((s: any) => s.slot_id !== semiFinalsSlot.slot_id))
       }
-      setMsg('⚪ Semi Finals slot marked as Not Open.')
+      setMsg(`⚪ ${activeBgqsWeek.title} marked as Not Open.`)
     }
     setLoadingPresetId(null)
   }
@@ -3020,7 +3022,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
     if (data && setSlots) {
       setSlots((prev: any[]) => prev.map((s: any) => s.slot_id === data.slot_id ? data : s))
     }
-    setMsg(nextStatus === 'completed' ? '🏆 Semi Finals marked as COMPLETED.' : '↩️ Semi Finals reverted to OPEN status.')
+    setMsg(nextStatus === 'completed' ? `🏆 ${activeBgqsWeek.title} marked as COMPLETED.` : `↩️ ${activeBgqsWeek.title} reverted to OPEN status.`)
     setLoadingPresetId(null)
   }
 
@@ -3028,7 +3030,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
     if (!semiFinalsSlot) return
     setLoadingPresetId(999)
     const whatsappLink = semiFinalsForm.whatsapp_link !== undefined ? semiFinalsForm.whatsapp_link.trim() : (semiFinalsSlot?.whatsapp_link || null)
-    const entryFee = semiFinalsForm.entry_fee !== undefined ? semiFinalsForm.entry_fee : (semiFinalsSlot?.entry_fee ?? defaultEntryFee)
+    const entryFee = semiFinalsForm.entry_fee !== undefined ? semiFinalsForm.entry_fee : (semiFinalsSlot?.entry_fee ?? 99)
 
     const { data, error } = await supabase
       .from('slots')
@@ -3045,7 +3047,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
     if (data && setSlots) {
       setSlots((prev: any[]) => prev.map((s: any) => s.slot_id === data.slot_id ? data : s))
     }
-    setMsg('✅ Semi Finals settings saved successfully!')
+    setMsg(`✅ ${activeBgqsWeek.title} settings saved successfully!`)
     setLoadingPresetId(null)
   }
 
@@ -3054,12 +3056,10 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
       <div className={styles.tabHeader} style={{ marginBottom: '1.25rem' }}>
         <div>
           <h2 className={styles.tabTitle}>
-            {selectedDate > '2026-10-04' ? 'Semi Finals Stage Management (17–18 Oct 2026)' : 'Daily Slots Management (6 Fixed Slots)'}
+            BGQS Weekly Tournament Slot Management
           </h2>
           <p className={styles.tabDesc}>
-            {selectedDate > '2026-10-04'
-              ? 'Configure the special Semi Finals registration slot. Unlimited squad entries are permitted. Top 6 squads from Semi Finals qualify for Grand Finals.'
-              : 'Select a date below to configure match schedules and open/close bookings. Once match scores are pushed via \'Update The Table\' in Score Entry, mark a slot as Done here to generate UPI payout slips (top 2) and 3rd-place coupon code.'}
+            Configure the 4 BGQS weekly registration slots (Weeks 1 to 4). Unlimited squad entries are permitted.
           </p>
         </div>
       </div>
@@ -3081,20 +3081,23 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
           <span style={{ color: '#aaaaaa', fontSize: '0.85rem', fontWeight: 700 }}>SELECT DATE:</span>
-          
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            style={{
-              background: (selectedDate === '2026-10-17' || selectedDate === '2026-10-18') ? '#fbbf24' : '#1e1e1e',
-              color: (selectedDate === '2026-10-17' || selectedDate === '2026-10-18') ? '#111111' : '#ffffff',
-              fontWeight: 800,
-              borderColor: (selectedDate === '2026-10-17' || selectedDate === '2026-10-18') ? '#fbbf24' : '#333333',
-            }}
-            onClick={() => setSelectedDate('2026-10-17')}
-          >
-            🔥 Semi Finals (17–18 Oct)
-          </button>
+          {BGQS_WEEKS.map((wk) => (
+            <button
+              key={wk.date}
+              className="btn btn-secondary"
+              style={{
+                padding: '0.4rem 0.75rem',
+                fontSize: '0.78rem',
+                background: selectedDate === wk.date ? '#fbbf24' : '#1b1b1b',
+                color: selectedDate === wk.date ? '#111111' : '#ffffff',
+                fontWeight: 800,
+                borderColor: selectedDate === wk.date ? '#fbbf24' : '#333333',
+              }}
+              onClick={() => setSelectedDate(wk.date)}
+            >
+              {wk.label}
+            </button>
+          ))}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -3170,14 +3173,14 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(251, 191, 36, 0.12)', border: '1px solid rgba(251, 191, 36, 0.3)', padding: '0.2rem 0.6rem', borderRadius: '6px', marginBottom: '0.4rem' }}>
                 <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#fbbf24', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                  🔥 SEMI FINALS STAGE • 17–18 OCT 2026
+                  {activeBgqsWeek.title}
                 </span>
               </div>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#f8fafc', margin: '0 0 0.3rem 0' }}>
-                Semi Finals Registration Slot
+                BGQS Weekly Registration Slot
               </h3>
               <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0, lineHeight: 1.4 }}>
-                Dynamic Round Robin Groups • 6 Matches (2 Erangel, 2 Miramar, 2 Rondo) • Top 6 teams qualify for Grand Finals.
+                Saturday: 4 Group Stage Matches (7–9 PM) • Sunday: 6 Grand Finals Matches (7–10 PM) • ₹1,500 Prize Pool.
               </p>
             </div>
 
@@ -3325,7 +3328,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
                 type="number"
                 className="form-input"
                 style={{ fontSize: '0.8rem', padding: '0.45rem 0.75rem', width: '100%' }}
-                value={semiFinalsForm.entry_fee !== undefined ? semiFinalsForm.entry_fee : (semiFinalsSlot?.entry_fee ?? defaultEntryFee)}
+                value={semiFinalsForm.entry_fee !== undefined ? semiFinalsForm.entry_fee : (semiFinalsSlot?.entry_fee ?? 99)}
                 onChange={e => setSemiFinalsForm(prev => ({ ...prev, entry_fee: parseInt(e.target.value, 10) || 0 }))}
               />
             </div>
