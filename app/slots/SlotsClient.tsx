@@ -145,7 +145,7 @@ export default function SlotsClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ enabled: nextState }),
       })
-    } catch (e) { }
+    } catch (e) {}
   }
 
   // Filter slots to display: keep Semi Finals, user-booked slots, and upcoming/today slots visible so closed slots show REGISTRATION CLOSED
@@ -193,20 +193,20 @@ export default function SlotsClient({
     return groups
   }, [filteredSlots])
 
-  // Helper to load Razorpay Checkout JS script dynamically
-  function loadRazorpayScript(): Promise<boolean> {
-    return new Promise((resolve) => {
-      if (typeof window !== 'undefined' && (window as any).Razorpay) {
-        resolve(true)
-        return
-      }
-      const script = document.createElement('script')
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-      script.onload = () => resolve(true)
-      script.onerror = () => resolve(false)
-      document.body.appendChild(script)
-    })
-  }
+// Helper to load Razorpay Checkout JS script dynamically
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window !== 'undefined' && (window as any).Razorpay) {
+      resolve(true)
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
+}
 
   // Handle Free Slot button click -> opens confirm dialog
   function handleFreeButtonClick(slot: Slot) {
@@ -376,7 +376,7 @@ export default function SlotsClient({
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ booking_id: createData.booking_id }),
-                      }).catch(() => { })
+                      }).catch(() => {})
                     }
                   },
                 },
@@ -424,7 +424,7 @@ export default function SlotsClient({
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ booking_id: createData.booking_id }),
-              }).catch(() => { })
+              }).catch(() => {})
             }
             window.dispatchEvent(new Event('app:hideLoader'))
             alert('Unable to launch Razorpay payment. Please disable pop-up blockers, check your internet connection, or try again.')
@@ -597,351 +597,350 @@ export default function SlotsClient({
           const dateSlots = slotsByDate[date]
           return (
             <div key={date} className={styles.daySection}>
-              <h2 className={styles.dayHeader}>
-                <Calendar size={18} color="#94a3b8" />
-                <span>{fmtDateHeader(date)}</span>
-              </h2>
+            <h2 className={styles.dayHeader}>
+              <Calendar size={18} color="#94a3b8" />
+              <span>{fmtDateHeader(date)}</span>
+            </h2>
 
-              <div className={styles.slotGrid}>
-                {dateSlots.map(slot => {
-                  const isSemiFinals = isSemiFinalsSlot(slot)
-                  const isAlreadyBooked = bookedSlotIds.some(id => String(id).trim().toLowerCase() === String(slot.slot_id).trim().toLowerCase())
-                  const isBookingThis = bookingSlotId === slot.slot_id
-                  const spotsLeft = Math.max(0, slot.capacity - slot.teams_booked_count)
+            <div className={styles.slotGrid}>
+              {dateSlots.map(slot => {
+                const isSemiFinals = isSemiFinalsSlot(slot)
+                const isAlreadyBooked = bookedSlotIds.some(id => String(id).trim().toLowerCase() === String(slot.slot_id).trim().toLowerCase())
+                const isBookingThis = bookingSlotId === slot.slot_id
+                const spotsLeft = Math.max(0, slot.capacity - slot.teams_booked_count)
 
-                  // Strict expiration check
-                  const isEnded = isSlotPastOrEnded(slot.date, slot.time_label, slot.status, slot.close_time, defaultSlotCloseMinutes, slot.capacity)
-                  const isCompleted = isEnded || slot.status === 'completed' || (isSemiFinals && (slot.status === 'closed' || slot.status === 'full'))
-                  const isFull = !isCompleted && !isSemiFinals && (spotsLeft <= 0 || slot.status === 'full')
-                  const isUrgent = !isFull && !isCompleted && !isAlreadyBooked && !isSemiFinals && spotsLeft < 5
+                // Strict expiration check
+                const isEnded = isSlotPastOrEnded(slot.date, slot.time_label, slot.status, slot.close_time, defaultSlotCloseMinutes, slot.capacity)
+                const isCompleted = isEnded || slot.status === 'completed' || (isSemiFinals && (slot.status === 'closed' || slot.status === 'full'))
+                const isFull = !isCompleted && !isSemiFinals && (spotsLeft <= 0 || slot.status === 'full')
+                const isUrgent = !isFull && !isCompleted && !isAlreadyBooked && !isSemiFinals && spotsLeft < 5
 
-                  const showFreeOption = Boolean(remainingCoupons.length > 0 && !isFull && !isCompleted && !isAlreadyBooked)
-                  const currentFee = (slot.entry_fee !== undefined && slot.entry_fee !== null) ? slot.entry_fee : effectiveEntryFee
+                const showFreeOption = Boolean(remainingCoupons.length > 0 && !isFull && !isCompleted && !isAlreadyBooked)
+                const currentFee = (slot.entry_fee !== undefined && slot.entry_fee !== null) ? slot.entry_fee : effectiveEntryFee
 
-                  if (isAlreadyBooked) {
-                    const matchTimes = getMatchTimes(slot, { m1: defaultMatch1Offset, m2: defaultMatch2Offset, m3: defaultMatch3Offset })
-                    const roomSlotNum = bookedSlotsMap[slot.slot_id] ?? Object.entries(bookedSlotsMap).find(([k]) => k.toLowerCase() === slot.slot_id.toLowerCase())?.[1] ?? 5
+                if (isAlreadyBooked) {
+                  const matchTimes = getMatchTimes(slot, { m1: defaultMatch1Offset, m2: defaultMatch2Offset, m3: defaultMatch3Offset })
+                  const roomSlotNum = bookedSlotsMap[slot.slot_id] ?? Object.entries(bookedSlotsMap).find(([k]) => k.toLowerCase() === slot.slot_id.toLowerCase())?.[1] ?? 5
 
-                    return (
-                      <div key={slot.slot_id} className={styles.slotCardBooked}>
-                        <div className={styles.cardTopRow}>
-                          <span className={styles.bookedBadge}>
-                            <Check size={10} /> {isSemiFinals ? 'WEEK 1 REGISTERED' : 'REGISTERED'}
+                  return (
+                    <div key={slot.slot_id} className={styles.slotCardBooked}>
+                      <div className={styles.cardTopRow}>
+                        <span className={styles.bookedBadge}>
+                          <Check size={10} /> {isSemiFinals ? 'WEEK 1 REGISTERED' : 'REGISTERED'}
+                        </span>
+                        {(isCompleted || isFull) && (
+                          <span style={{ marginLeft: 'auto', fontSize: '0.65rem', fontWeight: 800, color: '#f87171', background: 'rgba(239, 68, 68, 0.15)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
+                            REGISTRATION CLOSED
                           </span>
-                          {(isCompleted || isFull) && (
-                            <span style={{ marginLeft: 'auto', fontSize: '0.65rem', fontWeight: 800, color: '#f87171', background: 'rgba(239, 68, 68, 0.15)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
-                              REGISTRATION CLOSED
-                            </span>
-                          )}
+                        )}
+                      </div>
+
+                      <div className={styles.bookedCenter}>
+                        <div className={styles.bookedTime}>
+                          {isSemiFinals ? getBgqsWeekDateDisplay(slot.date) : getSlotWindowOnly(slot.time_label)}
                         </div>
 
-                        <div className={styles.bookedCenter}>
-                          <div className={styles.bookedTime}>
-                            {isSemiFinals ? getBgqsWeekDateDisplay(slot.date) : getSlotWindowOnly(slot.time_label)}
+                        {isSemiFinals ? (
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', margin: '0.65rem 0' }}>
+                            <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
+                              <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>4 MATCHES</div>
+                              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GROUP STAGE</div>
+                            </div>
+                            <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
+                              <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>6 MATCHES</div>
+                              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GRAND FINALS</div>
+                            </div>
                           </div>
-
-                          {isSemiFinals ? (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', margin: '0.65rem 0' }}>
-                              <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
-                                <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>4 MATCHES</div>
-                                <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GROUP STAGE</div>
-                              </div>
-                              <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
-                                <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>6 MATCHES</div>
-                                <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GRAND FINALS</div>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className={styles.matchCellsGrid}>
-                              {matchTimes.map((m, idx) => (
-                                <div key={idx} className={styles.matchCellBooked}>
-                                  <div className={styles.matchCellLabelBooked}>
-                                    MATCH {idx + 1}
-                                  </div>
-                                  <div className={styles.matchCellTime}>
-                                    {m.time}
-                                  </div>
-                                  <div className={styles.matchCellMap}>
-                                    {m.map}
-                                  </div>
+                        ) : (
+                          <div className={styles.matchCellsGrid}>
+                            {matchTimes.map((m, idx) => (
+                              <div key={idx} className={styles.matchCellBooked}>
+                                <div className={styles.matchCellLabelBooked}>
+                                  MATCH {idx + 1}
                                 </div>
-                              ))}
-                            </div>
-                          )}
+                                <div className={styles.matchCellTime}>
+                                  {m.time}
+                                </div>
+                                <div className={styles.matchCellMap}>
+                                  {m.map}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
 
+                        <div
+                          className={styles.whatsappReasonBanner}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '2px',
+                            width: '100%',
+                            margin: '0.2rem 0 0.3rem 0',
+                          }}
+                        >
                           <div
-                            className={styles.whatsappReasonBanner}
                             style={{
                               display: 'flex',
-                              flexDirection: 'column',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              gap: '2px',
+                              gap: '4px',
+                              color: '#ffffff',
+                              fontSize: '0.66rem',
+                              fontWeight: 700,
+                              whiteSpace: 'nowrap',
                               width: '100%',
-                              margin: '0.2rem 0 0.3rem 0',
                             }}
                           >
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '4px',
-                                color: '#ffffff',
-                                fontSize: '0.66rem',
-                                fontWeight: 700,
-                                whiteSpace: 'nowrap',
-                                width: '100%',
-                              }}
-                            >
-                              <Key size={11} color="#fbbf24" style={{ flexShrink: 0 }} />
-                              <span>Room ID &amp; Password on WhatsApp</span>
-                            </div>
-                            <div
-                              style={{
-                                color: '#9ca3af',
-                                fontSize: '0.55rem',
-                                fontWeight: 500,
-                                whiteSpace: 'nowrap',
-                                lineHeight: 1,
-                              }}
-                            >
-                              Posted before tournament match start
-                            </div>
+                            <Key size={11} color="#fbbf24" style={{ flexShrink: 0 }} />
+                            <span>Room ID &amp; Password on WhatsApp</span>
                           </div>
-                        </div>
-
-                        {/* Single bottom row divided into 2 buttons: Left = Join WhatsApp, Right = Slot # info */}
-                        <div className={styles.bookedActionRow}>
-                          <a
-                            href={slot.whatsapp_link || whatsappLink || 'https://chat.whatsapp.com'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.bookedWhatsappBtn}
+                          <div
+                            style={{
+                              color: '#9ca3af',
+                              fontSize: '0.55rem',
+                              fontWeight: 500,
+                              whiteSpace: 'nowrap',
+                              lineHeight: 1,
+                            }}
                           >
-                            <MessageCircle size={13} />
-                            <span>Join WhatsApp</span>
-                          </a>
-
-                          <div className={styles.bookedSlotBtn}>
-                            <span className={styles.bookedSlotDot}>●</span>
-                            <span>Room Slot: #{roomSlotNum}</span>
+                            Posted before tournament match start
                           </div>
                         </div>
                       </div>
-                    )
-                  }
 
-                  const matchTimes = getMatchTimes(slot, { m1: defaultMatch1Offset, m2: defaultMatch2Offset, m3: defaultMatch3Offset })
+                      {/* Single bottom row divided into 2 buttons: Left = Join WhatsApp, Right = Slot # info */}
+                      <div className={styles.bookedActionRow}>
+                        <a
+                          href={slot.whatsapp_link || whatsappLink || 'https://chat.whatsapp.com'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.bookedWhatsappBtn}
+                        >
+                          <MessageCircle size={13} />
+                          <span>Join WhatsApp</span>
+                        </a>
 
-                  return (
-                    <div
-                      key={slot.slot_id}
-                      className={`
+                        <div className={styles.bookedSlotBtn}>
+                          <span className={styles.bookedSlotDot}>●</span>
+                          <span>Room Slot: #{roomSlotNum}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                }
+
+                const matchTimes = getMatchTimes(slot, { m1: defaultMatch1Offset, m2: defaultMatch2Offset, m3: defaultMatch3Offset })
+
+                return (
+                  <div
+                    key={slot.slot_id}
+                    className={`
                       ${styles.slotCard}
                       ${isFull || isCompleted ? styles.slotCardFull : ''}
                       ${showFreeOption ? styles.slotCardFree : ''}
                     `}
-                      style={isSemiFinals ? { textAlign: 'center', alignItems: 'center' } : undefined}
-                    >
-                      {/* Diagonal Corner Ribbon stating OFFER */}
-                      {currentFee === 1 && !isCompleted && !showFreeOption && !isSemiFinals && (
-                        <div className={styles.cornerRibbonWrapper}>
-                          <div className={styles.cornerRibbonOffer}>OFFER</div>
-                        </div>
-                      )}
+                    style={isSemiFinals ? { textAlign: 'center', alignItems: 'center' } : undefined}
+                  >
+                    {/* Diagonal Corner Ribbon stating OFFER */}
+                    {currentFee === 1 && !isCompleted && !showFreeOption && !isSemiFinals && (
+                      <div className={styles.cornerRibbonWrapper}>
+                        <div className={styles.cornerRibbonOffer}>OFFER</div>
+                      </div>
+                    )}
 
-                      {/* Top Row: Spots Left / Status Pill (Top-Left) & FREE Ribbon (Top-Right) */}
-                      <div
-                        className={styles.cardTopRow}
-                        style={isSemiFinals ? { justifyContent: 'center', width: '100%' } : undefined}
-                      >
-                        {isCompleted || isFull ? (
-                          <span
-                            className={`${styles.spotsBadge} ${styles.spotsFull}`}
-                            style={{ background: 'rgba(239, 68, 68, 0.12)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.3)', fontWeight: 800 }}
-                          >
-                            Registration Closed
-                          </span>
-                        ) : isSemiFinals ? (
-                          <span
-                            className={styles.spotsBadge}
-                            style={{ background: 'rgba(34, 197, 94, 0.14)', color: '#4ade80', border: '1px solid rgba(34, 197, 94, 0.35)', fontWeight: 800 }}
-                          >
-                            Registration Open
-                          </span>
-                        ) : (
-                          <span
-                            className={`
+                    {/* Top Row: Spots Left / Status Pill (Top-Left) & FREE Ribbon (Top-Right) */}
+                    <div
+                      className={styles.cardTopRow}
+                      style={isSemiFinals ? { justifyContent: 'center', width: '100%' } : undefined}
+                    >
+                      {isCompleted || isFull ? (
+                        <span
+                          className={`${styles.spotsBadge} ${styles.spotsFull}`}
+                          style={{ background: 'rgba(239, 68, 68, 0.12)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.3)', fontWeight: 800 }}
+                        >
+                          Registration Closed
+                        </span>
+                      ) : isSemiFinals ? (
+                        <span
+                          className={styles.spotsBadge}
+                          style={{ background: 'rgba(34, 197, 94, 0.14)', color: '#4ade80', border: '1px solid rgba(34, 197, 94, 0.35)', fontWeight: 800 }}
+                        >
+                          Registration Open
+                        </span>
+                      ) : (
+                        <span
+                          className={`
                             ${styles.spotsBadge}
                             ${isUrgent ? styles.spotsUrgent : ''}
                           `}
-                          >
-                            {isUrgent ? (
-                              <><Flame size={11} className={styles.flameIcon} /> {spotsLeft} SPOTS LEFT</>
-                            ) : (
-                              `${spotsLeft}/${slot.capacity} SPOTS LEFT`
-                            )}
-                          </span>
-                        )}
-
-                        {showFreeOption && !isCompleted && !isFull && (
-                          <span className={styles.freeRibbon} style={{ marginLeft: 'auto' }}>
-                            <Sparkles size={10} /> FREE
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Time Label (Large) */}
-                      <div className={styles.cardTime}>
-                        {isSemiFinals ? (
-                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#fbbf24', letterSpacing: '0.02em', lineHeight: 1.1 }}>
-                              {getBgqsWeekDateDisplay(slot.date)}
-                            </div>
-                            <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#94a3b8' }}>
-                              Saturday &amp; Sunday
-                            </div>
-                          </div>
-                        ) : (
-                          getSlotWindowOnly(slot.time_label)
-                        )}
-                      </div>
-
-                      {slot.is_grand_finals && (
-                        <div className={styles.cardGFBadge}>
-                          <Trophy size={12} color="#fbbf24" />
-                          <span>Grand Finals</span>
-                        </div>
+                        >
+                          {isUrgent ? (
+                            <><Flame size={11} className={styles.flameIcon} /> {spotsLeft} SPOTS LEFT</>
+                          ) : (
+                            `${spotsLeft}/${slot.capacity} SPOTS LEFT`
+                          )}
+                        </span>
                       )}
 
-                      {/* Price Line */}
-                      <div
-                        className={styles.cardPriceRow}
-                        style={isSemiFinals ? { justifyContent: 'center', width: '100%' } : undefined}
-                      >
-                        {isSemiFinals ? (
-                          <div className={styles.normalPriceTag} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', width: '100%' }}>
-                            <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.05rem' }}>₹{currentFee}</span>
-                            <span className={styles.priceMeta}>Squad Entry Fee</span>
-                          </div>
-                        ) : isCompleted || isFull ? (
-                          <div className={styles.priceMeta}>REGISTRATION CLOSED</div>
-                        ) : showFreeOption ? (
-                          <div className={styles.rewardAvailableText}>
-                            <Check size={13} color="#22c55e" /> Reward available
-                          </div>
-                        ) : (
-                          <div className={styles.normalPriceTag} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            {currentFee === 1 ? (
-                              <>
-                                <span style={{ textDecoration: 'line-through', color: '#71717a', fontSize: '0.92em', fontWeight: 600 }}>₹{slot.entry_fee && slot.entry_fee !== 1 ? slot.entry_fee : (effectiveEntryFee !== 1 ? effectiveEntryFee : 50)}</span>
-                                <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.05em' }}>₹1</span>
-                                <span className={styles.priceMeta}>/ 3 Matches</span>
-                              </>
-                            ) : (
-                              <>₹{currentFee} <span className={styles.priceMeta}>/ 3 Matches</span></>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                      {showFreeOption && !isCompleted && !isFull && (
+                        <span className={styles.freeRibbon} style={{ marginLeft: 'auto' }}>
+                          <Sparkles size={10} /> FREE
+                        </span>
+                      )}
+                    </div>
 
-                      {/* 3-cell match timings grid OR 2-chip format showcase */}
+                    {/* Time Label (Large) */}
+                    <div className={styles.cardTime}>
                       {isSemiFinals ? (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', margin: '0.65rem 0', width: '100%' }}>
-                          <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
-                            <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>4 MATCHES</div>
-                            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GROUP STAGE</div>
-                            <div style={{ fontSize: '0.66rem', fontWeight: 600, color: '#94a3b8', marginTop: '2px' }}>7–9 PM</div>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#fbbf24', letterSpacing: '0.02em', lineHeight: 1.1 }}>
+                            {getBgqsWeekDateDisplay(slot.date)}
                           </div>
-                          <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
-                            <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>6 MATCHES</div>
-                            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GRAND FINALS</div>
-                            <div style={{ fontSize: '0.66rem', fontWeight: 600, color: '#94a3b8', marginTop: '2px' }}>7–10 PM</div>
+                          <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#94a3b8' }}>
+                            Saturday &amp; Sunday
                           </div>
                         </div>
                       ) : (
-                        <div className={styles.matchCellsGrid}>
-                          {matchTimes.map((m, idx) => (
-                            <div key={idx} className={styles.matchCellOpen}>
-                              <div className={styles.matchCellLabelOpen}>
-                                MATCH {idx + 1}
-                              </div>
-                              <div className={styles.matchCellTime}>
-                                {m.time}
-                              </div>
-                              <div className={styles.matchCellMap}>
-                                {m.map}
-                              </div>
-                            </div>
-                          ))}
+                        getSlotWindowOnly(slot.time_label)
+                      )}
+                    </div>
+
+                    {slot.is_grand_finals && (
+                      <div className={styles.cardGFBadge}>
+                        <Trophy size={12} color="#fbbf24" />
+                        <span>Grand Finals</span>
+                      </div>
+                    )}
+
+                    {/* Price Line */}
+                    <div
+                      className={styles.cardPriceRow}
+                      style={isSemiFinals ? { justifyContent: 'center', width: '100%' } : undefined}
+                    >
+                      {isSemiFinals ? (
+                        <div className={styles.normalPriceTag} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', width: '100%' }}>
+                          <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.05rem' }}>₹{currentFee}</span>
+                          <span className={styles.priceMeta}>Squad Entry Fee</span>
+                        </div>
+                      ) : isCompleted || isFull ? (
+                        <div className={styles.priceMeta}>REGISTRATION CLOSED</div>
+                      ) : showFreeOption ? (
+                        <div className={styles.rewardAvailableText}>
+                          <Check size={13} color="#22c55e" /> Reward available
+                        </div>
+                      ) : (
+                        <div className={styles.normalPriceTag} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          {currentFee === 1 ? (
+                            <>
+                              <span style={{ textDecoration: 'line-through', color: '#71717a', fontSize: '0.92em', fontWeight: 600 }}>₹{slot.entry_fee && slot.entry_fee !== 1 ? slot.entry_fee : (effectiveEntryFee !== 1 ? effectiveEntryFee : 50)}</span>
+                              <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.05em' }}>₹1</span>
+                              <span className={styles.priceMeta}>/ 3 Matches</span>
+                            </>
+                          ) : (
+                            <>₹{currentFee} <span className={styles.priceMeta}>/ 3 Matches</span></>
+                          )}
                         </div>
                       )}
+                    </div>
 
-                      {/* Bottom Action Button (Pinned) */}
-                      <div className={styles.cardBottomAction} style={isSemiFinals ? { width: '100%' } : undefined}>
-                        {isCompleted || isFull ? (
-                          <button disabled className={styles.cardBtnDisabled}>
-                            REGISTRATION CLOSED
-                          </button>
-                        ) : showFreeOption ? (
-                          <button
-                            className={styles.cardBtnFreeOutline}
-                            onClick={() => handleFreeButtonClick(slot)}
-                            disabled={isBookingThis}
-                          >
-                            {isBookingThis ? (
-                              <><span className="spinner" /> REGISTERING...</>
-                            ) : (
-                              <><Sparkles size={13} /> Register Free</>
-                            )}
-                          </button>
-                        ) : isSemiFinals ? (
-                          <>
-                            <button
-                              className={styles.semiFinalsRegisterBtn}
-                              onClick={() => handleDirectBookSlot(slot, false)}
-                              disabled={isBookingThis}
-                            >
-                              {isBookingThis ? (
-                                <span className={styles.semiBtnLoading}>
-                                  <span className="spinner" /> REGISTERING...
-                                </span>
-                              ) : (
-                                <span className={styles.semiBtnTitle}>REGISTER • ₹{currentFee}</span>
-                              )}
-                            </button>
-                            <div className={styles.semiBottomTiming}>
-                              Match Timings: ~7:00 PM – 11:00 PM
+                    {/* 3-cell match timings grid OR 2-chip format showcase */}
+                    {isSemiFinals ? (
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', margin: '0.65rem 0', width: '100%' }}>
+                        <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
+                          <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>4 MATCHES</div>
+                          <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GROUP STAGE</div>
+                          <div style={{ fontSize: '0.66rem', fontWeight: 600, color: '#94a3b8', marginTop: '2px' }}>7–9 PM</div>
+                        </div>
+                        <div style={{ background: '#18181c', border: '1px solid #272730', borderRadius: '8px', padding: '0.5rem', textAlign: 'center' }}>
+                          <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#fbbf24' }}>6 MATCHES</div>
+                          <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc' }}>GRAND FINALS</div>
+                          <div style={{ fontSize: '0.66rem', fontWeight: 600, color: '#94a3b8', marginTop: '2px' }}>7–10 PM</div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className={styles.matchCellsGrid}>
+                        {matchTimes.map((m, idx) => (
+                          <div key={idx} className={styles.matchCellOpen}>
+                            <div className={styles.matchCellLabelOpen}>
+                              MATCH {idx + 1}
                             </div>
-                          </>
-                        ) : (
+                            <div className={styles.matchCellTime}>
+                              {m.time}
+                            </div>
+                            <div className={styles.matchCellMap}>
+                              {m.map}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Bottom Action Button (Pinned) */}
+                    <div className={styles.cardBottomAction} style={isSemiFinals ? { width: '100%' } : undefined}>
+                      {isCompleted || isFull ? (
+                        <button disabled className={styles.cardBtnDisabled}>
+                          REGISTRATION CLOSED
+                        </button>
+                      ) : showFreeOption ? (
+                        <button
+                          className={styles.cardBtnFreeOutline}
+                          onClick={() => handleFreeButtonClick(slot)}
+                          disabled={isBookingThis}
+                        >
+                          {isBookingThis ? (
+                            <><span className="spinner" /> REGISTERING...</>
+                          ) : (
+                            <><Sparkles size={13} /> Register Free</>
+                          )}
+                        </button>
+                      ) : isSemiFinals ? (
+                        <>
                           <button
-                            className={styles.cardBtnNormal}
+                            className={styles.semiFinalsRegisterBtn}
                             onClick={() => handleDirectBookSlot(slot, false)}
                             disabled={isBookingThis}
                           >
                             {isBookingThis ? (
-                              <><span className="spinner" /> REGISTERING...</>
-                            ) : isTestAccount && testModeEnabled ? (
-                              <><FlaskConical size={13} /> Register (Test Mode)</>
-                            ) : currentFee === 1 ? (
-                              <span>
-                                Register • <span style={{ textDecoration: 'line-through', opacity: 0.65, fontSize: '0.88em', marginRight: '2px' }}>₹{effectiveEntryFee !== 1 ? effectiveEntryFee : 50}</span> ₹1
+                              <span className={styles.semiBtnLoading}>
+                                <span className="spinner" /> REGISTERING...
                               </span>
                             ) : (
-                              'Register'
+                              <span className={styles.semiBtnTitle}>REGISTER • ₹{currentFee}</span>
                             )}
                           </button>
-                        )}
-                      </div>
+                          <div className={styles.semiBottomTiming}>
+                            Match Timings: ~7:00 PM – 11:00 PM
+                          </div>
+                        </>
+                      ) : (
+                        <button
+                          className={styles.cardBtnNormal}
+                          onClick={() => handleDirectBookSlot(slot, false)}
+                          disabled={isBookingThis}
+                        >
+                          {isBookingThis ? (
+                            <><span className="spinner" /> REGISTERING...</>
+                          ) : isTestAccount && testModeEnabled ? (
+                            <><FlaskConical size={13} /> Register (Test Mode)</>
+                          ) : currentFee === 1 ? (
+                            <span>
+                              Register • <span style={{ textDecoration: 'line-through', opacity: 0.65, fontSize: '0.88em', marginRight: '2px' }}>₹{effectiveEntryFee !== 1 ? effectiveEntryFee : 50}</span> ₹1
+                            </span>
+                          ) : (
+                            'Register'
+                          )}
+                        </button>
+                      )}
                     </div>
-                  )
-                })}
-              </div>
+                  </div>
+                )
+              })}
             </div>
-          )
-        })}
+          </div>
+        )})}
 
         {/* ── HIGHLIGHTER SEPARATOR LINE (PROMINENT ON MOBILE) ── */}
         <div className={styles.slotHighlightSeparator} />

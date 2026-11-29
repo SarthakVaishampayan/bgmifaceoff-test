@@ -128,7 +128,7 @@ export default function AdminClient({ userRole = 'admin', slots: initialSlots, t
       .then(data => {
         if (data.bookings) setPendingBookingsCount(data.bookings.length)
       })
-      .catch(() => {})
+      .catch(() => { })
   }, [])
 
   const uniquePendingKeys = new Set(payouts.filter(p => p.status === 'pending').map(p => `${p.slot_id}_${p.team_id}`))
@@ -155,7 +155,7 @@ export default function AdminClient({ userRole = 'admin', slots: initialSlots, t
       const res = await fetch('/api/admin/payout/sync-pending', { method: 'POST' })
       const data = await res.json()
       if (data.payouts) setPayouts(data.payouts)
-    } catch (e) {}
+    } catch (e) { }
   }
 
   async function markPayoutPaid(payoutId: string) {
@@ -414,7 +414,7 @@ function ScoreEntryTab({ slots, teams, supabase, onSyncPayouts, selectedDate, se
         const arr = JSON.parse(config.scores_published_slots)
         if (Array.isArray(arr)) return arr
       }
-    } catch {}
+    } catch { }
     return []
   }, [config])
 
@@ -434,7 +434,7 @@ function ScoreEntryTab({ slots, teams, supabase, onSyncPayouts, selectedDate, se
           try {
             const arr = JSON.parse(data.value)
             if (Array.isArray(arr)) setPublishedSlotIds(arr)
-          } catch {}
+          } catch { }
         }
       })
   }, [supabase])
@@ -589,8 +589,8 @@ function ScoreEntryTab({ slots, teams, supabase, onSyncPayouts, selectedDate, se
       const entry = map[m.team_id]
       entry.total_points += (m.total_points || 0)
       entry.total_kills += (m.kills || 0)
-      const posPts = m.placement_points !== undefined && m.placement_points !== null 
-        ? m.placement_points 
+      const posPts = m.placement_points !== undefined && m.placement_points !== null
+        ? m.placement_points
         : Math.max(0, (m.total_points || 0) - (m.kills || 0))
       entry.total_pos_points += posPts
       entry.is_scored = true
@@ -767,8 +767,8 @@ function ScoreEntryTab({ slots, teams, supabase, onSyncPayouts, selectedDate, se
     } else {
       const teamObj = bookedTeams.find(t => String(t.team_id) === String(selectedTeam))
       const name = teamObj?.team_name || 'Team'
-      const message = editingMatchId 
-        ? `✅ Slot score updated for ${name}!` 
+      const message = editingMatchId
+        ? `✅ Slot score updated for ${name}!`
         : `✅ Saved! ${name}: ${pos} Pos Pts + ${k} Elims = ${total} Total Slot Points`
 
       setMsg(message)
@@ -783,7 +783,7 @@ function ScoreEntryTab({ slots, teams, supabase, onSyncPayouts, selectedDate, se
 
   async function handleDeleteMatch(matchId: string, teamName?: string) {
     if (!confirm(`Delete score entry for ${teamName || 'this team'}?`)) return
-    
+
     if (editingMatchId === matchId) handleCancelEdit()
     setMsg('')
     setRecordedMatches(prev => prev.filter(m => String(m.match_id) !== String(matchId)))
@@ -1020,19 +1020,19 @@ Return ONLY the raw JSON block without markdown wrap.`
     const rawWinners: any[] = Array.isArray(parsed.match_winners)
       ? parsed.match_winners
       : Array.isArray(parsed.winners)
-      ? parsed.winners
-      : []
+        ? parsed.winners
+        : []
 
     const resolveTeamId = (val: any): string | null => {
       if (val === undefined || val === null || val === '') return null
       const strVal = String(val).trim().toLowerCase()
       const numVal = parseInt(strVal)
-      
+
       if (!isNaN(numVal)) {
         const found = bookedTeams.find((t: any) => (t.room_slot_number || 5) === numVal)
         if (found) return found.team_id
       }
-      const foundByName = bookedTeams.find((t: any) => 
+      const foundByName = bookedTeams.find((t: any) =>
         t.team_name.toLowerCase() === strVal ||
         t.team_name.toLowerCase().includes(strVal) ||
         strVal.includes(t.team_name.toLowerCase())
@@ -1182,7 +1182,7 @@ Return ONLY the raw JSON block without markdown wrap.`
           >
             {isExporting ? 'Exporting...' : '📥 Export Backup'}
           </button>
-          
+
           <label
             className="btn btn-secondary btn-sm"
             style={{ fontSize: '0.78rem', background: '#1e1e1e', borderColor: '#333333', color: '#60a5fa', fontWeight: 700, cursor: 'pointer', margin: 0 }}
@@ -1495,10 +1495,10 @@ Return ONLY the raw JSON block without markdown wrap.`
                           {!selectedSlot
                             ? 'Select a slot first'
                             : totalRegistered === 0
-                            ? 'No registered teams in slot'
-                            : pendingCount === 0 && !editingMatchId
-                            ? `✅ All teams scored (${totalRegistered}/${totalRegistered})`
-                            : 'Select registered team...'}
+                              ? 'No registered teams in slot'
+                              : pendingCount === 0 && !editingMatchId
+                                ? `✅ All teams scored (${totalRegistered}/${totalRegistered})`
+                                : 'Select registered team...'}
                         </option>
                         {pendingTeams.map((t: any) => {
                           const isCurrentlyEditing = selectedTeam === t.team_id && editingMatchId
@@ -2345,7 +2345,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
     try {
       let currentMap: Record<string, any> = {}
       if (config?.slot_prizes_map) {
-        try { currentMap = JSON.parse(config.slot_prizes_map) } catch {}
+        try { currentMap = JSON.parse(config.slot_prizes_map) } catch { }
       }
       currentMap[slotId] = { first_prize: p1, second_prize: p2, third_prize: p3 ?? defaultThirdPrize }
       const mapJson = JSON.stringify(currentMap)
@@ -2362,7 +2362,7 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
     try {
       let currentMap: Record<string, any> = {}
       if (config?.slot_match_times_map) {
-        try { currentMap = JSON.parse(config.slot_match_times_map) } catch {}
+        try { currentMap = JSON.parse(config.slot_match_times_map) } catch { }
       }
       currentMap[slotId] = {
         ...(currentMap[slotId] || {}),
@@ -3198,22 +3198,21 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
                   letterSpacing: '0.04em',
                   background:
                     semiFinalsStatus === 'open' ? 'rgba(34, 197, 94, 0.15)' :
-                    semiFinalsStatus === 'completed' ? 'rgba(168, 85, 247, 0.15)' :
-                    semiFinalsStatus === 'closed' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(113, 113, 122, 0.15)',
+                      semiFinalsStatus === 'completed' ? 'rgba(168, 85, 247, 0.15)' :
+                        semiFinalsStatus === 'closed' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(113, 113, 122, 0.15)',
                   color:
                     semiFinalsStatus === 'open' ? '#4ade80' :
-                    semiFinalsStatus === 'completed' ? '#c084fc' :
-                    semiFinalsStatus === 'closed' ? '#f87171' : '#a1a1aa',
-                  border: `1px solid ${
-                    semiFinalsStatus === 'open' ? 'rgba(34, 197, 94, 0.35)' :
+                      semiFinalsStatus === 'completed' ? '#c084fc' :
+                        semiFinalsStatus === 'closed' ? '#f87171' : '#a1a1aa',
+                  border: `1px solid ${semiFinalsStatus === 'open' ? 'rgba(34, 197, 94, 0.35)' :
                     semiFinalsStatus === 'completed' ? 'rgba(168, 85, 247, 0.35)' :
-                    semiFinalsStatus === 'closed' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(113, 113, 122, 0.35)'
-                  }`,
+                      semiFinalsStatus === 'closed' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(113, 113, 122, 0.35)'
+                    }`,
                 }}
               >
                 {semiFinalsStatus === 'open' ? '🟢 OPEN (ACCEPTING BOOKINGS)' :
-                 semiFinalsStatus === 'completed' ? '🏆 COMPLETED (SCORES FINALIZED)' :
-                 semiFinalsStatus === 'closed' ? '🔒 CLOSED (NO NEW ENTRIES)' : '⚪ NOT OPEN'}
+                  semiFinalsStatus === 'completed' ? '🏆 COMPLETED (SCORES FINALIZED)' :
+                    semiFinalsStatus === 'closed' ? '🔒 CLOSED (NO NEW ENTRIES)' : '⚪ NOT OPEN'}
               </span>
 
               <span style={{ fontSize: '0.72rem', color: '#fbbf24', fontWeight: 700 }}>
@@ -3419,657 +3418,657 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
       ) : (
         /* ── 6 FIXED SLOTS GRID (For qualifier dates before 6 Oct 2026) ── */
         (() => {
-        const filteredFixedSlots = FIXED_DAILY_SLOTS.filter(preset => {
-          if (statusFilter === 'all') return true
-          const existingSlot = getExistingSlot(preset)
-          const form = getForm(preset.id)
-          const currentLabel = form.time_label ?? (existingSlot?.time_label ? existingSlot.time_label.split('(')[0].trim() : preset.defaultLabel)
-          const st = computeSlotStatus(existingSlot, selectedDate, currentLabel)
-          return st === statusFilter
-        })
+          const filteredFixedSlots = FIXED_DAILY_SLOTS.filter(preset => {
+            if (statusFilter === 'all') return true
+            const existingSlot = getExistingSlot(preset)
+            const form = getForm(preset.id)
+            const currentLabel = form.time_label ?? (existingSlot?.time_label ? existingSlot.time_label.split('(')[0].trim() : preset.defaultLabel)
+            const st = computeSlotStatus(existingSlot, selectedDate, currentLabel)
+            return st === statusFilter
+          })
 
-        return (
-          <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#fbbf24', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                ⚡ 6 Fixed Slots for {formatFullLongDate(selectedDate)}
-                {statusFilter !== 'all' && (
-                  <span style={{ fontSize: '0.78rem', color: '#60a5fa', marginLeft: '0.5rem', fontWeight: 700 }}>
-                    (Showing {filteredFixedSlots.length} of 6 matching {statusFilter.toUpperCase().replace('_', ' ')})
-                  </span>
-                )}
-              </h3>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  style={{ fontSize: '0.75rem', padding: '0.35rem 0.75rem', fontWeight: 800, background: '#1c1c1c', borderColor: '#3a3a3a' }}
-                  onClick={() => {
-                    const all: Record<number, boolean> = {}
-                    FIXED_DAILY_SLOTS.forEach(p => { all[p.id] = true })
-                    setExpandedSlots(all)
+          return (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#fbbf24', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  ⚡ 6 Fixed Slots for {formatFullLongDate(selectedDate)}
+                  {statusFilter !== 'all' && (
+                    <span style={{ fontSize: '0.78rem', color: '#60a5fa', marginLeft: '0.5rem', fontWeight: 700 }}>
+                      (Showing {filteredFixedSlots.length} of 6 matching {statusFilter.toUpperCase().replace('_', ' ')})
+                    </span>
+                  )}
+                </h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ fontSize: '0.75rem', padding: '0.35rem 0.75rem', fontWeight: 800, background: '#1c1c1c', borderColor: '#3a3a3a' }}
+                    onClick={() => {
+                      const all: Record<number, boolean> = {}
+                      FIXED_DAILY_SLOTS.forEach(p => { all[p.id] = true })
+                      setExpandedSlots(all)
+                    }}
+                  >
+                    Expand All ▼
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ fontSize: '0.75rem', padding: '0.35rem 0.75rem', fontWeight: 800, background: '#1c1c1c', borderColor: '#3a3a3a' }}
+                    onClick={() => setExpandedSlots({})}
+                  >
+                    Collapse All ▲
+                  </button>
+                </div>
+              </div>
+
+              {filteredFixedSlots.length === 0 ? (
+                <div
+                  style={{
+                    background: '#141414',
+                    border: '1px dashed #333333',
+                    borderRadius: '12px',
+                    padding: '2.5rem 1.5rem',
+                    textAlign: 'center',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '0.6rem',
+                    marginBottom: '1.5rem',
                   }}
                 >
-                  Expand All ▼
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  style={{ fontSize: '0.75rem', padding: '0.35rem 0.75rem', fontWeight: 800, background: '#1c1c1c', borderColor: '#3a3a3a' }}
-                  onClick={() => setExpandedSlots({})}
-                >
-                  Collapse All ▲
-                </button>
-              </div>
-            </div>
-
-            {filteredFixedSlots.length === 0 ? (
-              <div
-                style={{
-                  background: '#141414',
-                  border: '1px dashed #333333',
-                  borderRadius: '12px',
-                  padding: '2.5rem 1.5rem',
-                  textAlign: 'center',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '0.6rem',
-                  marginBottom: '1.5rem',
-                }}
-              >
-                <span style={{ fontSize: '1.8rem' }}>🔍</span>
-                <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#ffffff' }}>
-                  No fixed slots found matching status "{statusFilter.toUpperCase().replace('_', ' ')}"
+                  <span style={{ fontSize: '1.8rem' }}>🔍</span>
+                  <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#ffffff' }}>
+                    No fixed slots found matching status "{statusFilter.toUpperCase().replace('_', ' ')}"
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: '#888888' }}>
+                    None of the 6 fixed slots for {formatMonthDay(selectedDate)} are currently in this state.
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ marginTop: '0.5rem', fontWeight: 700, fontSize: '0.8rem' }}
+                    onClick={() => setStatusFilter('all')}
+                  >
+                    Reset Filter to All
+                  </button>
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#888888' }}>
-                  None of the 6 fixed slots for {formatMonthDay(selectedDate)} are currently in this state.
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  style={{ marginTop: '0.5rem', fontWeight: 700, fontSize: '0.8rem' }}
-                  onClick={() => setStatusFilter('all')}
-                >
-                  Reset Filter to All
-                </button>
-              </div>
-            ) : (
-              <div className={styles.slotsGrid}>
-                {filteredFixedSlots.map(preset => {
-                  const existingSlot = getExistingSlot(preset)
-                  const form = getForm(preset.id)
-                  const isLoading = loadingPresetId === preset.id
-                  const isExpanded = !!expandedSlots[preset.id]
+              ) : (
+                <div className={styles.slotsGrid}>
+                  {filteredFixedSlots.map(preset => {
+                    const existingSlot = getExistingSlot(preset)
+                    const form = getForm(preset.id)
+                    const isLoading = loadingPresetId === preset.id
+                    const isExpanded = !!expandedSlots[preset.id]
 
-                  const currentLabel = form.time_label ?? (existingSlot?.time_label ? existingSlot.time_label.split('(')[0].trim() : preset.defaultLabel)
-                  const defaultCloseMin = parseInt(config?.default_slot_close_minutes || '13', 10)
-                  const slotStatus = computeSlotStatus(existingSlot, selectedDate, currentLabel)
-                  const isAutoClosed = isSlotPastOrEnded(selectedDate, currentLabel, existingSlot?.status, existingSlot?.close_time, defaultCloseMin)
-                  const isFullCapacity = (existingSlot?.teams_booked_count || 0) >= (existingSlot?.capacity || 20)
-                  const isCompleted = slotStatus === 'completed'
-                  const isOpen = slotStatus === 'open'
-                  const isClosed = slotStatus === 'closed'
-                  const isNotOpen = slotStatus === 'not_open'
+                    const currentLabel = form.time_label ?? (existingSlot?.time_label ? existingSlot.time_label.split('(')[0].trim() : preset.defaultLabel)
+                    const defaultCloseMin = parseInt(config?.default_slot_close_minutes || '13', 10)
+                    const slotStatus = computeSlotStatus(existingSlot, selectedDate, currentLabel)
+                    const isAutoClosed = isSlotPastOrEnded(selectedDate, currentLabel, existingSlot?.status, existingSlot?.close_time, defaultCloseMin)
+                    const isFullCapacity = (existingSlot?.teams_booked_count || 0) >= (existingSlot?.capacity || 20)
+                    const isCompleted = slotStatus === 'completed'
+                    const isOpen = slotStatus === 'open'
+                    const isClosed = slotStatus === 'closed'
+                    const isNotOpen = slotStatus === 'not_open'
 
-                  const currentM1 = form.m1_time ?? existingSlot?.m1_time ?? ''
-                  const currentM2 = form.m2_time ?? existingSlot?.m2_time ?? ''
-                  const currentM3 = form.m3_time ?? existingSlot?.m3_time ?? ''
-                  const currentCloseTime = form.close_time ?? existingSlot?.close_time ?? ''
-                  const currentWhatsapp = form.whatsapp_link ?? existingSlot?.whatsapp_link ?? ''
-                  const currentFee = form.entry_fee ?? existingSlot?.entry_fee ?? defaultEntryFee
-                  const currentCap = form.capacity ?? existingSlot?.capacity ?? 20
-                  const currentFirstPrize = form.first_prize ?? existingSlot?.first_prize ?? defaultFirstPrize
-                  const currentSecondPrize = form.second_prize ?? existingSlot?.second_prize ?? defaultSecondPrize
-                  const currentThirdPrize = form.third_prize ?? existingSlot?.third_prize ?? defaultThirdPrize
+                    const currentM1 = form.m1_time ?? existingSlot?.m1_time ?? ''
+                    const currentM2 = form.m2_time ?? existingSlot?.m2_time ?? ''
+                    const currentM3 = form.m3_time ?? existingSlot?.m3_time ?? ''
+                    const currentCloseTime = form.close_time ?? existingSlot?.close_time ?? ''
+                    const currentWhatsapp = form.whatsapp_link ?? existingSlot?.whatsapp_link ?? ''
+                    const currentFee = form.entry_fee ?? existingSlot?.entry_fee ?? defaultEntryFee
+                    const currentCap = form.capacity ?? existingSlot?.capacity ?? 20
+                    const currentFirstPrize = form.first_prize ?? existingSlot?.first_prize ?? defaultFirstPrize
+                    const currentSecondPrize = form.second_prize ?? existingSlot?.second_prize ?? defaultSecondPrize
+                    const currentThirdPrize = form.third_prize ?? existingSlot?.third_prize ?? defaultThirdPrize
 
-                  return (
-                    <div
-                      key={preset.id}
-                      style={{
-                        background: '#121212',
-                        border: isCompleted
-                          ? '1px solid #8b5cf6'
-                          : isClosed
-                          ? '1px solid #ef4444'
-                          : isOpen
-                          ? '1px solid #22c55e'
-                          : '1px solid #2b2b2b',
-                        borderRadius: '14px',
-                        padding: '1.15rem',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.75rem',
-                        boxShadow: isCompleted
-                          ? '0 4px 20px rgba(139, 92, 246, 0.12)'
-                          : isClosed
-                          ? '0 4px 20px rgba(239, 68, 68, 0.12)'
-                          : isOpen
-                          ? '0 4px 20px rgba(34, 197, 94, 0.1)'
-                          : 'none',
-                        position: 'relative',
-                        transition: 'all 0.2s ease',
-                      }}
-                    >
-                      {/* Slot Header: Clickable row with Name, Time Label, Status Badge & Prominent Down Arrow Expand Button */}
+                    return (
                       <div
-                        onClick={() => toggleSlotExpand(preset.id)}
+                        key={preset.id}
                         style={{
+                          background: '#121212',
+                          border: isCompleted
+                            ? '1px solid #8b5cf6'
+                            : isClosed
+                              ? '1px solid #ef4444'
+                              : isOpen
+                                ? '1px solid #22c55e'
+                                : '1px solid #2b2b2b',
+                          borderRadius: '14px',
+                          padding: '1.15rem',
                           display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: '0.6rem',
-                          flexWrap: 'wrap',
-                          cursor: 'pointer',
-                          userSelect: 'none',
+                          flexDirection: 'column',
+                          gap: '0.75rem',
+                          boxShadow: isCompleted
+                            ? '0 4px 20px rgba(139, 92, 246, 0.12)'
+                            : isClosed
+                              ? '0 4px 20px rgba(239, 68, 68, 0.12)'
+                              : isOpen
+                                ? '0 4px 20px rgba(34, 197, 94, 0.1)'
+                                : 'none',
+                          position: 'relative',
+                          transition: 'all 0.2s ease',
                         }}
                       >
-                        <div>
-                          <span style={{ fontSize: '0.72rem', color: '#fbbf24', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                            {preset.name}
-                          </span>
-                          <h4 style={{ margin: '2px 0 0 0', fontSize: '1.08rem', fontWeight: 900, color: '#ffffff' }}>
-                            {currentLabel}
-                          </h4>
+                        {/* Slot Header: Clickable row with Name, Time Label, Status Badge & Prominent Down Arrow Expand Button */}
+                        <div
+                          onClick={() => toggleSlotExpand(preset.id)}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '0.6rem',
+                            flexWrap: 'wrap',
+                            cursor: 'pointer',
+                            userSelect: 'none',
+                          }}
+                        >
+                          <div>
+                            <span style={{ fontSize: '0.72rem', color: '#fbbf24', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                              {preset.name}
+                            </span>
+                            <h4 style={{ margin: '2px 0 0 0', fontSize: '1.08rem', fontWeight: 900, color: '#ffffff' }}>
+                              {currentLabel}
+                            </h4>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <span
+                              style={{
+                                fontSize: '0.7rem',
+                                fontWeight: 900,
+                                padding: '4px 9px',
+                                borderRadius: '6px',
+                                textTransform: 'uppercase',
+                                whiteSpace: 'nowrap',
+                                background: isCompleted
+                                  ? 'rgba(139, 92, 246, 0.2)'
+                                  : isClosed
+                                    ? 'rgba(239, 68, 68, 0.18)'
+                                    : isOpen
+                                      ? 'rgba(34, 197, 94, 0.2)'
+                                      : 'rgba(107, 114, 128, 0.18)',
+                                color: isCompleted
+                                  ? '#c084fc'
+                                  : isClosed
+                                    ? '#f87171'
+                                    : isOpen
+                                      ? '#4ade80'
+                                      : '#9ca3af',
+                                border: isCompleted
+                                  ? '1px solid #8b5cf6'
+                                  : isClosed
+                                    ? '1px solid #ef4444'
+                                    : isOpen
+                                      ? '1px solid #22c55e'
+                                      : '1px solid #4b5563',
+                              }}
+                            >
+                              {isCompleted
+                                ? 'COMPLETED'
+                                : isClosed
+                                  ? isAutoClosed
+                                    ? 'CLOSED (AUTO 10M)'
+                                    : isFullCapacity
+                                      ? 'CLOSED (FULL)'
+                                      : 'CLOSED'
+                                  : isOpen
+                                    ? `OPEN (${existingSlot?.teams_booked_count || 0}/${existingSlot?.capacity || 20})`
+                                    : 'NOT OPEN'}
+                            </span>
+
+                            {/* Prominent Down Arrow Expand Button */}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                toggleSlotExpand(preset.id)
+                              }}
+                              title={isExpanded ? 'Collapse slot details' : 'Expand to edit timings, WhatsApp & capacity'}
+                              style={{
+                                background: isExpanded ? '#fbbf24' : '#1e1e1e',
+                                color: isExpanded ? '#111111' : '#fbbf24',
+                                border: isExpanded ? '1px solid #fbbf24' : '1px solid #444444',
+                                borderRadius: '8px',
+                                padding: '5px 10px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.35rem',
+                                cursor: 'pointer',
+                                fontSize: '0.75rem',
+                                fontWeight: 800,
+                                transition: 'all 0.2s ease',
+                                boxShadow: isExpanded ? '0 0 10px rgba(251, 191, 36, 0.35)' : 'none',
+                              }}
+                            >
+                              <span>{isExpanded ? 'Less' : 'Edit'}</span>
+                              <ChevronDown
+                                size={17}
+                                style={{
+                                  transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                                  transition: 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                                }}
+                              />
+                            </button>
+                          </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <span
+                        {isClosed && isAutoClosed && (
+                          <div
                             style={{
-                              fontSize: '0.7rem',
-                              fontWeight: 900,
-                              padding: '4px 9px',
+                              fontSize: '0.73rem',
+                              color: '#fbbf24',
+                              background: 'rgba(245, 158, 11, 0.1)',
+                              border: '1px solid rgba(245, 158, 11, 0.25)',
                               borderRadius: '6px',
-                              textTransform: 'uppercase',
-                              whiteSpace: 'nowrap',
-                              background: isCompleted
-                                ? 'rgba(139, 92, 246, 0.2)'
-                                : isClosed
-                                ? 'rgba(239, 68, 68, 0.18)'
-                                : isOpen
-                                ? 'rgba(34, 197, 94, 0.2)'
-                                : 'rgba(107, 114, 128, 0.18)',
-                              color: isCompleted
-                                ? '#c084fc'
-                                : isClosed
-                                ? '#f87171'
-                                : isOpen
-                                ? '#4ade80'
-                                : '#9ca3af',
-                              border: isCompleted
-                                ? '1px solid #8b5cf6'
-                                : isClosed
-                                ? '1px solid #ef4444'
-                                : isOpen
-                                ? '1px solid #22c55e'
-                                : '1px solid #4b5563',
+                              padding: '0.35rem 0.6rem',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.4rem',
+                              fontWeight: 600,
                             }}
                           >
-                            {isCompleted
-                              ? 'COMPLETED'
-                              : isClosed
-                              ? isAutoClosed
-                                ? 'CLOSED (AUTO 10M)'
-                                : isFullCapacity
-                                ? 'CLOSED (FULL)'
-                                : 'CLOSED'
-                              : isOpen
-                              ? `OPEN (${existingSlot?.teams_booked_count || 0}/${existingSlot?.capacity || 20})`
-                              : 'NOT OPEN'}
-                          </span>
+                            <span>⏱️</span>
+                            <span>Auto-closed: registration cutoff reached</span>
+                          </div>
+                        )}
 
-                          {/* Prominent Down Arrow Expand Button */}
+                        {isClosed && isFullCapacity && !isAutoClosed && (
+                          <div
+                            style={{
+                              fontSize: '0.73rem',
+                              color: '#f87171',
+                              background: 'rgba(239, 68, 68, 0.1)',
+                              border: '1px solid rgba(239, 68, 68, 0.25)',
+                              borderRadius: '6px',
+                              padding: '0.35rem 0.6rem',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.4rem',
+                              fontWeight: 600,
+                            }}
+                          >
+                            <span>🔒</span>
+                            <span>Closed: slot is at full capacity ({existingSlot?.teams_booked_count}/{existingSlot?.capacity})</span>
+                          </div>
+                        )}
+
+                        {/* ── ALL 4 STATUS CHANGING BUTTONS (2x2 GRID, FULLY RESPONSIVE FOR MOBILE & DESKTOP) ── */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.55rem' }}>
+                          {/* 1. Open / Re-Open Slot */}
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              toggleSlotExpand(preset.id)
-                            }}
-                            title={isExpanded ? 'Collapse slot details' : 'Expand to edit timings, WhatsApp & capacity'}
+                            className="btn btn-sm"
                             style={{
-                              background: isExpanded ? '#fbbf24' : '#1e1e1e',
-                              color: isExpanded ? '#111111' : '#fbbf24',
-                              border: isExpanded ? '1px solid #fbbf24' : '1px solid #444444',
+                              width: '100%',
+                              minHeight: '40px',
+                              background: isOpen ? 'rgba(34, 197, 94, 0.16)' : '#22c55e',
+                              color: isOpen ? '#4ade80' : '#000000',
+                              border: isOpen ? '1px solid #22c55e' : 'none',
+                              fontWeight: 900,
+                              fontSize: '0.78rem',
+                              padding: '0.5rem 0.35rem',
                               borderRadius: '8px',
-                              padding: '5px 10px',
-                              display: 'inline-flex',
+                              cursor: isOpen ? 'default' : 'pointer',
+                              opacity: isOpen ? 0.9 : 1,
+                              display: 'flex',
                               alignItems: 'center',
-                              gap: '0.35rem',
-                              cursor: 'pointer',
-                              fontSize: '0.75rem',
-                              fontWeight: 800,
-                              transition: 'all 0.2s ease',
-                              boxShadow: isExpanded ? '0 0 10px rgba(251, 191, 36, 0.35)' : 'none',
+                              justifyContent: 'center',
+                              textAlign: 'center',
                             }}
+                            disabled={isLoading || isOpen}
+                            onClick={() => handleOpenSlot(preset)}
                           >
-                            <span>{isExpanded ? 'Less' : 'Edit'}</span>
-                            <ChevronDown
-                              size={17}
-                              style={{
-                                transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                                transition: 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-                              }}
-                            />
+                            {isLoading ? '...' : isOpen ? '🟢 Open' : isClosed ? '🔓 Re-Open' : '🔓 Open Slot'}
+                          </button>
+
+                          {/* 2. Close Slot */}
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            style={{
+                              width: '100%',
+                              minHeight: '40px',
+                              background: isClosed ? 'rgba(239, 68, 68, 0.18)' : 'rgba(239, 68, 68, 0.1)',
+                              color: isClosed ? '#fca5a5' : '#f87171',
+                              border: isClosed ? '1px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.45)',
+                              fontWeight: 800,
+                              fontSize: '0.78rem',
+                              padding: '0.5rem 0.35rem',
+                              borderRadius: '8px',
+                              cursor: (isClosed || isNotOpen) ? 'not-allowed' : 'pointer',
+                              opacity: (isClosed || isNotOpen) ? 0.45 : 1,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              textAlign: 'center',
+                            }}
+                            disabled={isLoading || isNotOpen || isClosed}
+                            onClick={() => handleCloseSlot(preset)}
+                          >
+                            {isLoading ? '...' : isClosed ? '🔒 Closed' : '🔒 Close Slot'}
+                          </button>
+
+                          {/* 3. Mark Not Open */}
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            style={{
+                              width: '100%',
+                              minHeight: '40px',
+                              background: isNotOpen ? 'rgba(107, 114, 128, 0.12)' : '#1a1a1a',
+                              color: isNotOpen ? '#6b7280' : '#e5e7eb',
+                              border: isNotOpen ? '1px solid #374151' : '1px solid #404040',
+                              fontWeight: 800,
+                              fontSize: '0.78rem',
+                              padding: '0.5rem 0.35rem',
+                              borderRadius: '8px',
+                              cursor: isNotOpen ? 'default' : 'pointer',
+                              opacity: isNotOpen ? 0.55 : 1,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              textAlign: 'center',
+                            }}
+                            disabled={isLoading || isNotOpen}
+                            onClick={() => handleMarkNotOpen(preset)}
+                          >
+                            {isLoading ? '...' : isNotOpen ? '⚪ Not Open' : '🚫 Not Open'}
+                          </button>
+
+                          {/* 4. Mark Completed / Revert to Open */}
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            style={{
+                              width: '100%',
+                              minHeight: '40px',
+                              background: isCompleted ? 'rgba(251, 191, 36, 0.18)' : '#8b5cf6',
+                              color: isCompleted ? '#fbbf24' : '#ffffff',
+                              border: isCompleted ? '1px solid #fbbf24' : 'none',
+                              fontWeight: 800,
+                              fontSize: '0.78rem',
+                              padding: '0.5rem 0.35rem',
+                              borderRadius: '8px',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              textAlign: 'center',
+                            }}
+                            disabled={isLoading}
+                            onClick={() => handleToggleCompleted(preset)}
+                          >
+                            {isLoading ? '...' : isCompleted ? '↩️ Revert Open' : '🏆 Mark as Done'}
                           </button>
                         </div>
-                      </div>
 
-                      {isClosed && isAutoClosed && (
-                        <div
-                          style={{
-                            fontSize: '0.73rem',
-                            color: '#fbbf24',
-                            background: 'rgba(245, 158, 11, 0.1)',
-                            border: '1px solid rgba(245, 158, 11, 0.25)',
-                            borderRadius: '6px',
-                            padding: '0.35rem 0.6rem',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.4rem',
-                            fontWeight: 600,
-                          }}
-                        >
-                          <span>⏱️</span>
-                          <span>Auto-closed: registration cutoff reached</span>
-                        </div>
-                      )}
+                        {/* ── EXPANDABLE SECTION (OPERATE ON TIMINGS, SCHEDULE, WHATSAPP, FEE & CAPACITY) ── */}
+                        {isExpanded && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', borderTop: '1px solid #222222', paddingTop: '0.85rem' }}>
+                            {/* Custom Match Timings Box */}
+                            <div style={{ background: '#181818', border: '1px solid #282828', borderRadius: '8px', padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <span style={{ fontSize: '0.72rem', color: '#fbbf24', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                  ⏱️ MATCH TIMINGS &amp; SCHEDULE
+                                </span>
+                                <span style={{ fontSize: '0.65rem', color: '#888888' }}>Leave blank for defaults</span>
+                              </div>
 
-                      {isClosed && isFullCapacity && !isAutoClosed && (
-                        <div
-                          style={{
-                            fontSize: '0.73rem',
-                            color: '#f87171',
-                            background: 'rgba(239, 68, 68, 0.1)',
-                            border: '1px solid rgba(239, 68, 68, 0.25)',
-                            borderRadius: '6px',
-                            padding: '0.35rem 0.6rem',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.4rem',
-                            fontWeight: 600,
-                          }}
-                        >
-                          <span>🔒</span>
-                          <span>Closed: slot is at full capacity ({existingSlot?.teams_booked_count}/{existingSlot?.capacity})</span>
-                        </div>
-                      )}
-
-                      {/* ── ALL 4 STATUS CHANGING BUTTONS (2x2 GRID, FULLY RESPONSIVE FOR MOBILE & DESKTOP) ── */}
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.55rem' }}>
-                        {/* 1. Open / Re-Open Slot */}
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          style={{
-                            width: '100%',
-                            minHeight: '40px',
-                            background: isOpen ? 'rgba(34, 197, 94, 0.16)' : '#22c55e',
-                            color: isOpen ? '#4ade80' : '#000000',
-                            border: isOpen ? '1px solid #22c55e' : 'none',
-                            fontWeight: 900,
-                            fontSize: '0.78rem',
-                            padding: '0.5rem 0.35rem',
-                            borderRadius: '8px',
-                            cursor: isOpen ? 'default' : 'pointer',
-                            opacity: isOpen ? 0.9 : 1,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            textAlign: 'center',
-                          }}
-                          disabled={isLoading || isOpen}
-                          onClick={() => handleOpenSlot(preset)}
-                        >
-                          {isLoading ? '...' : isOpen ? '🟢 Open' : isClosed ? '🔓 Re-Open' : '🔓 Open Slot'}
-                        </button>
-
-                        {/* 2. Close Slot */}
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          style={{
-                            width: '100%',
-                            minHeight: '40px',
-                            background: isClosed ? 'rgba(239, 68, 68, 0.18)' : 'rgba(239, 68, 68, 0.1)',
-                            color: isClosed ? '#fca5a5' : '#f87171',
-                            border: isClosed ? '1px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.45)',
-                            fontWeight: 800,
-                            fontSize: '0.78rem',
-                            padding: '0.5rem 0.35rem',
-                            borderRadius: '8px',
-                            cursor: (isClosed || isNotOpen) ? 'not-allowed' : 'pointer',
-                            opacity: (isClosed || isNotOpen) ? 0.45 : 1,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            textAlign: 'center',
-                          }}
-                          disabled={isLoading || isNotOpen || isClosed}
-                          onClick={() => handleCloseSlot(preset)}
-                        >
-                          {isLoading ? '...' : isClosed ? '🔒 Closed' : '🔒 Close Slot'}
-                        </button>
-
-                        {/* 3. Mark Not Open */}
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          style={{
-                            width: '100%',
-                            minHeight: '40px',
-                            background: isNotOpen ? 'rgba(107, 114, 128, 0.12)' : '#1a1a1a',
-                            color: isNotOpen ? '#6b7280' : '#e5e7eb',
-                            border: isNotOpen ? '1px solid #374151' : '1px solid #404040',
-                            fontWeight: 800,
-                            fontSize: '0.78rem',
-                            padding: '0.5rem 0.35rem',
-                            borderRadius: '8px',
-                            cursor: isNotOpen ? 'default' : 'pointer',
-                            opacity: isNotOpen ? 0.55 : 1,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            textAlign: 'center',
-                          }}
-                          disabled={isLoading || isNotOpen}
-                          onClick={() => handleMarkNotOpen(preset)}
-                        >
-                          {isLoading ? '...' : isNotOpen ? '⚪ Not Open' : '🚫 Not Open'}
-                        </button>
-
-                        {/* 4. Mark Completed / Revert to Open */}
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          style={{
-                            width: '100%',
-                            minHeight: '40px',
-                            background: isCompleted ? 'rgba(251, 191, 36, 0.18)' : '#8b5cf6',
-                            color: isCompleted ? '#fbbf24' : '#ffffff',
-                            border: isCompleted ? '1px solid #fbbf24' : 'none',
-                            fontWeight: 800,
-                            fontSize: '0.78rem',
-                            padding: '0.5rem 0.35rem',
-                            borderRadius: '8px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            textAlign: 'center',
-                          }}
-                          disabled={isLoading}
-                          onClick={() => handleToggleCompleted(preset)}
-                        >
-                          {isLoading ? '...' : isCompleted ? '↩️ Revert Open' : '🏆 Mark as Done'}
-                        </button>
-                      </div>
-
-                      {/* ── EXPANDABLE SECTION (OPERATE ON TIMINGS, SCHEDULE, WHATSAPP, FEE & CAPACITY) ── */}
-                      {isExpanded && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', borderTop: '1px solid #222222', paddingTop: '0.85rem' }}>
-                          {/* Custom Match Timings Box */}
-                          <div style={{ background: '#181818', border: '1px solid #282828', borderRadius: '8px', padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                              <span style={{ fontSize: '0.72rem', color: '#fbbf24', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                ⏱️ MATCH TIMINGS &amp; SCHEDULE
-                              </span>
-                              <span style={{ fontSize: '0.65rem', color: '#888888' }}>Leave blank for defaults</span>
-                            </div>
-
-                            <div>
-                              <label style={{ fontSize: '0.7rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
-                                Slot Window Label:
-                              </label>
-                              <input
-                                type="text"
-                                className="form-input"
-                                style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
-                                value={getSlotWindowOnly(currentLabel)}
-                                onChange={e => updatePresetFormField(preset.id, 'time_label', getSlotWindowOnly(e.target.value))}
-                                placeholder="e.g. 1:00 PM – 3:00 PM"
-                              />
-                            </div>
-
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.45rem' }}>
                               <div>
-                                <label style={{ fontSize: '0.68rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
-                                  Match 1 (Erangel):
+                                <label style={{ fontSize: '0.7rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
+                                  Slot Window Label:
+                                </label>
+                                <input
+                                  type="text"
+                                  className="form-input"
+                                  style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+                                  value={getSlotWindowOnly(currentLabel)}
+                                  onChange={e => updatePresetFormField(preset.id, 'time_label', getSlotWindowOnly(e.target.value))}
+                                  placeholder="e.g. 1:00 PM – 3:00 PM"
+                                />
+                              </div>
+
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.45rem' }}>
+                                <div>
+                                  <label style={{ fontSize: '0.68rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
+                                    Match 1 (Erangel):
+                                  </label>
+                                  <input
+                                    type="text"
+                                    className="form-input"
+                                    style={{ padding: '0.35rem 0.5rem', fontSize: '0.78rem' }}
+                                    value={currentM1}
+                                    onChange={e => updatePresetFormField(preset.id, 'm1_time', e.target.value)}
+                                    placeholder="e.g. 1:12 PM"
+                                  />
+                                </div>
+                                <div>
+                                  <label style={{ fontSize: '0.68rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
+                                    Match 2 (Rondo):
+                                  </label>
+                                  <input
+                                    type="text"
+                                    className="form-input"
+                                    style={{ padding: '0.35rem 0.5rem', fontSize: '0.78rem' }}
+                                    value={currentM2}
+                                    onChange={e => updatePresetFormField(preset.id, 'm2_time', e.target.value)}
+                                    placeholder="e.g. 1:52 PM"
+                                  />
+                                </div>
+                                <div>
+                                  <label style={{ fontSize: '0.68rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
+                                    Match 3 (Miramar):
+                                  </label>
+                                  <input
+                                    type="text"
+                                    className="form-input"
+                                    style={{ padding: '0.35rem 0.5rem', fontSize: '0.78rem' }}
+                                    value={currentM3}
+                                    onChange={e => updatePresetFormField(preset.id, 'm3_time', e.target.value)}
+                                    placeholder="e.g. 2:32 PM"
+                                  />
+                                </div>
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: '0.68rem', color: '#f59e0b', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
+                                  Slot Close Time / Cutoff:
                                 </label>
                                 <input
                                   type="text"
                                   className="form-input"
                                   style={{ padding: '0.35rem 0.5rem', fontSize: '0.78rem' }}
-                                  value={currentM1}
-                                  onChange={e => updatePresetFormField(preset.id, 'm1_time', e.target.value)}
-                                  placeholder="e.g. 1:12 PM"
-                                />
-                              </div>
-                              <div>
-                                <label style={{ fontSize: '0.68rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
-                                  Match 2 (Rondo):
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-input"
-                                  style={{ padding: '0.35rem 0.5rem', fontSize: '0.78rem' }}
-                                  value={currentM2}
-                                  onChange={e => updatePresetFormField(preset.id, 'm2_time', e.target.value)}
-                                  placeholder="e.g. 1:52 PM"
-                                />
-                              </div>
-                              <div>
-                                <label style={{ fontSize: '0.68rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
-                                  Match 3 (Miramar):
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-input"
-                                  style={{ padding: '0.35rem 0.5rem', fontSize: '0.78rem' }}
-                                  value={currentM3}
-                                  onChange={e => updatePresetFormField(preset.id, 'm3_time', e.target.value)}
-                                  placeholder="e.g. 2:32 PM"
+                                  value={currentCloseTime}
+                                  onChange={e => updatePresetFormField(preset.id, 'close_time', e.target.value)}
+                                  placeholder="e.g. 13m or 1:13 PM (blank for config default)"
                                 />
                               </div>
                             </div>
 
-                            <div>
-                              <label style={{ fontSize: '0.68rem', color: '#f59e0b', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
-                                Slot Close Time / Cutoff:
-                              </label>
-                              <input
-                                type="text"
-                                className="form-input"
-                                style={{ padding: '0.35rem 0.5rem', fontSize: '0.78rem' }}
-                                value={currentCloseTime}
-                                onChange={e => updatePresetFormField(preset.id, 'close_time', e.target.value)}
-                                placeholder="e.g. 13m or 1:13 PM (blank for config default)"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <label style={{ fontSize: '0.72rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '3px', display: 'block' }}>
-                              WhatsApp Group Link (changes daily):
-                            </label>
-                            <input
-                              type="url"
-                              className="form-input"
-                              style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
-                              value={currentWhatsapp}
-                              onChange={e => updatePresetFormField(preset.id, 'whatsapp_link', e.target.value)}
-                              placeholder="https://chat.whatsapp.com/..."
-                            />
-                          </div>
-
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                             <div>
                               <label style={{ fontSize: '0.72rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '3px', display: 'block' }}>
-                                Entry Fee (₹):
+                                WhatsApp Group Link (changes daily):
                               </label>
                               <input
-                                type="number"
+                                type="url"
                                 className="form-input"
                                 style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
-                                value={currentFee}
-                                onChange={e => updatePresetFormField(preset.id, 'entry_fee', parseInt(e.target.value) || 0)}
+                                value={currentWhatsapp}
+                                onChange={e => updatePresetFormField(preset.id, 'whatsapp_link', e.target.value)}
+                                placeholder="https://chat.whatsapp.com/..."
                               />
                             </div>
-                            <div>
-                              <label style={{ fontSize: '0.72rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '3px', display: 'block' }}>
-                                Capacity:
-                              </label>
-                              <input
-                                type="number"
-                                className="form-input"
-                                style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
-                                value={currentCap}
-                                onChange={e => updatePresetFormField(preset.id, 'capacity', parseInt(e.target.value) || 20)}
-                              />
-                            </div>
-                          </div>
 
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1.1fr', gap: '0.45rem', background: '#18181b', padding: '0.5rem', borderRadius: '8px', border: '1px solid #27272a' }}>
-                            <div>
-                              <label style={{ fontSize: '0.7rem', color: '#facc15', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
-                                🥇 1st Prize (₹):
-                              </label>
-                              <input
-                                type="number"
-                                className="form-input"
-                                style={{ padding: '0.35rem 0.5rem', fontSize: '0.8rem', borderColor: '#854d0e', background: '#09090b' }}
-                                value={currentFirstPrize}
-                                onChange={e => updatePresetFormField(preset.id, 'first_prize', e.target.value === '' ? '' : (parseInt(e.target.value, 10) || 0))}
-                                placeholder={String(defaultFirstPrize)}
-                              />
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                              <div>
+                                <label style={{ fontSize: '0.72rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '3px', display: 'block' }}>
+                                  Entry Fee (₹):
+                                </label>
+                                <input
+                                  type="number"
+                                  className="form-input"
+                                  style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+                                  value={currentFee}
+                                  onChange={e => updatePresetFormField(preset.id, 'entry_fee', parseInt(e.target.value) || 0)}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ fontSize: '0.72rem', color: '#aaaaaa', fontWeight: 700, marginBottom: '3px', display: 'block' }}>
+                                  Capacity:
+                                </label>
+                                <input
+                                  type="number"
+                                  className="form-input"
+                                  style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+                                  value={currentCap}
+                                  onChange={e => updatePresetFormField(preset.id, 'capacity', parseInt(e.target.value) || 20)}
+                                />
+                              </div>
                             </div>
-                            <div>
-                              <label style={{ fontSize: '0.7rem', color: '#cbd5e1', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
-                                🥈 2nd Prize (₹):
-                              </label>
-                              <input
-                                type="number"
-                                className="form-input"
-                                style={{ padding: '0.35rem 0.5rem', fontSize: '0.8rem', borderColor: '#475569', background: '#09090b' }}
-                                value={currentSecondPrize}
-                                onChange={e => updatePresetFormField(preset.id, 'second_prize', e.target.value === '' ? '' : (parseInt(e.target.value, 10) || 0))}
-                                placeholder={String(defaultSecondPrize)}
-                              />
+
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1.1fr', gap: '0.45rem', background: '#18181b', padding: '0.5rem', borderRadius: '8px', border: '1px solid #27272a' }}>
+                              <div>
+                                <label style={{ fontSize: '0.7rem', color: '#facc15', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
+                                  🥇 1st Prize (₹):
+                                </label>
+                                <input
+                                  type="number"
+                                  className="form-input"
+                                  style={{ padding: '0.35rem 0.5rem', fontSize: '0.8rem', borderColor: '#854d0e', background: '#09090b' }}
+                                  value={currentFirstPrize}
+                                  onChange={e => updatePresetFormField(preset.id, 'first_prize', e.target.value === '' ? '' : (parseInt(e.target.value, 10) || 0))}
+                                  placeholder={String(defaultFirstPrize)}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ fontSize: '0.7rem', color: '#cbd5e1', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
+                                  🥈 2nd Prize (₹):
+                                </label>
+                                <input
+                                  type="number"
+                                  className="form-input"
+                                  style={{ padding: '0.35rem 0.5rem', fontSize: '0.8rem', borderColor: '#475569', background: '#09090b' }}
+                                  value={currentSecondPrize}
+                                  onChange={e => updatePresetFormField(preset.id, 'second_prize', e.target.value === '' ? '' : (parseInt(e.target.value, 10) || 0))}
+                                  placeholder={String(defaultSecondPrize)}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ fontSize: '0.7rem', color: '#f59e0b', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
+                                  🥉 3rd Prize (₹):
+                                </label>
+                                <input
+                                  type="number"
+                                  className="form-input"
+                                  style={{ padding: '0.35rem 0.5rem', fontSize: '0.8rem', borderColor: '#b45309', background: '#09090b' }}
+                                  value={currentThirdPrize}
+                                  onChange={e => updatePresetFormField(preset.id, 'third_prize', e.target.value === '' ? '' : (parseInt(e.target.value, 10) || 0))}
+                                  placeholder={String(defaultThirdPrize)}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ fontSize: '0.7rem', color: '#4ade80', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
+                                  🎟️ 4th Prize:
+                                </label>
+                                <div
+                                  style={{
+                                    padding: '0.35rem 0.5rem',
+                                    fontSize: '0.74rem',
+                                    background: 'rgba(74, 222, 128, 0.1)',
+                                    color: '#4ade80',
+                                    border: '1px dashed #16a34a',
+                                    borderRadius: '6px',
+                                    fontWeight: 700,
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    textAlign: 'center'
+                                  }}
+                                  title="4th Prize is an automated Free Slot Pass coupon"
+                                >
+                                  🎟️ Free Slot
+                                </div>
+                              </div>
                             </div>
-                            <div>
-                              <label style={{ fontSize: '0.7rem', color: '#f59e0b', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
-                                🥉 3rd Prize (₹):
-                              </label>
-                              <input
-                                type="number"
-                                className="form-input"
-                                style={{ padding: '0.35rem 0.5rem', fontSize: '0.8rem', borderColor: '#b45309', background: '#09090b' }}
-                                value={currentThirdPrize}
-                                onChange={e => updatePresetFormField(preset.id, 'third_prize', e.target.value === '' ? '' : (parseInt(e.target.value, 10) || 0))}
-                                placeholder={String(defaultThirdPrize)}
-                              />
-                            </div>
-                            <div>
-                              <label style={{ fontSize: '0.7rem', color: '#4ade80', fontWeight: 700, marginBottom: '2px', display: 'block' }}>
-                                🎟️ 4th Prize:
-                              </label>
-                              <div
+
+                            {/* ── Save Details & Collapse Action ── */}
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.55rem', marginTop: '0.35rem' }}>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
                                 style={{
-                                  padding: '0.35rem 0.5rem',
-                                  fontSize: '0.74rem',
-                                  background: 'rgba(74, 222, 128, 0.1)',
-                                  color: '#4ade80',
-                                  border: '1px dashed #16a34a',
-                                  borderRadius: '6px',
-                                  fontWeight: 700,
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  textAlign: 'center'
+                                  padding: '0.55rem 0.75rem',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 800,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  gap: '0.35rem',
+                                  background: '#fbbf24',
+                                  color: '#111111',
+                                  border: '1px solid #fbbf24',
                                 }}
-                                title="4th Prize is an automated Free Slot Pass coupon"
+                                disabled={isLoading}
+                                onClick={() => handleSaveSlotDetails(preset)}
                               >
-                                🎟️ Free Slot
-                              </div>
+                                💾 Save Slot Details
+                              </button>
+
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                style={{
+                                  padding: '0.55rem 0.75rem',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 700,
+                                  background: '#1a1a1a',
+                                  color: '#9ca3af',
+                                  borderColor: '#333333',
+                                }}
+                                onClick={() => toggleSlotExpand(preset.id)}
+                              >
+                                ▲ Collapse
+                              </button>
                             </div>
+
+                            {/* Optional subtle delete button if slot exists and has 0 bookings */}
+                            {existingSlot && existingSlot.teams_booked_count === 0 && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (!confirm(`Permanently delete ${preset.name} (${selectedDate})?`)) return
+                                  await supabase.from('slots').delete().eq('slot_id', existingSlot.slot_id)
+                                  if (setSlots) {
+                                    setSlots((prev: any[]) => prev.filter((s: any) => s.slot_id !== existingSlot.slot_id))
+                                  }
+                                  setMsg(`🗑️ ${preset.name} deleted`)
+                                }}
+                                style={{
+                                  background: 'none',
+                                  border: 'none',
+                                  color: '#ef4444',
+                                  fontSize: '0.7rem',
+                                  cursor: 'pointer',
+                                  textAlign: 'center',
+                                  textDecoration: 'underline',
+                                  marginTop: '0.15rem',
+                                  opacity: 0.8,
+                                }}
+                              >
+                                Delete Slot
+                              </button>
+                            )}
                           </div>
-
-                          {/* ── Save Details & Collapse Action ── */}
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.55rem', marginTop: '0.35rem' }}>
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              style={{
-                                padding: '0.55rem 0.75rem',
-                                fontSize: '0.8rem',
-                                fontWeight: 800,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '0.35rem',
-                                background: '#fbbf24',
-                                color: '#111111',
-                                border: '1px solid #fbbf24',
-                              }}
-                              disabled={isLoading}
-                              onClick={() => handleSaveSlotDetails(preset)}
-                            >
-                              💾 Save Slot Details
-                            </button>
-
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              style={{
-                                padding: '0.55rem 0.75rem',
-                                fontSize: '0.76rem',
-                                fontWeight: 700,
-                                background: '#1a1a1a',
-                                color: '#9ca3af',
-                                borderColor: '#333333',
-                              }}
-                              onClick={() => toggleSlotExpand(preset.id)}
-                            >
-                              ▲ Collapse
-                            </button>
-                          </div>
-
-                          {/* Optional subtle delete button if slot exists and has 0 bookings */}
-                          {existingSlot && existingSlot.teams_booked_count === 0 && (
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                if (!confirm(`Permanently delete ${preset.name} (${selectedDate})?`)) return
-                                await supabase.from('slots').delete().eq('slot_id', existingSlot.slot_id)
-                                if (setSlots) {
-                                  setSlots((prev: any[]) => prev.filter((s: any) => s.slot_id !== existingSlot.slot_id))
-                                }
-                                setMsg(`🗑️ ${preset.name} deleted`)
-                              }}
-                              style={{
-                                background: 'none',
-                                border: 'none',
-                                color: '#ef4444',
-                                fontSize: '0.7rem',
-                                cursor: 'pointer',
-                                textAlign: 'center',
-                                textDecoration: 'underline',
-                                marginTop: '0.15rem',
-                                opacity: 0.8,
-                              }}
-                            >
-                              Delete Slot
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </>
-        )
-      })()
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </>
+          )
+        })()
       )}
 
       {/* Additional / Custom Slots on this date if any exist */}
@@ -4139,10 +4138,10 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
                       border: isExtraCompleted
                         ? '1px solid #8b5cf6'
                         : isExtraClosed
-                        ? '1px solid #ef4444'
-                        : isExtraOpen
-                        ? '1px solid #22c55e'
-                        : '1px solid #2b2b2b',
+                          ? '1px solid #ef4444'
+                          : isExtraOpen
+                            ? '1px solid #22c55e'
+                            : '1px solid #2b2b2b',
                       borderRadius: '14px',
                       padding: '1.15rem',
                       display: 'flex',
@@ -4151,10 +4150,10 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
                       boxShadow: isExtraCompleted
                         ? '0 4px 20px rgba(139, 92, 246, 0.12)'
                         : isExtraClosed
-                        ? '0 4px 20px rgba(239, 68, 68, 0.12)'
-                        : isExtraOpen
-                        ? '0 4px 20px rgba(34, 197, 94, 0.1)'
-                        : 'none',
+                          ? '0 4px 20px rgba(239, 68, 68, 0.12)'
+                          : isExtraOpen
+                            ? '0 4px 20px rgba(34, 197, 94, 0.1)'
+                            : 'none',
                       transition: 'all 0.2s ease',
                     }}
                   >
@@ -4191,37 +4190,37 @@ function SlotsTab({ slots, setSlots, supabase, teams, onSyncPayouts, selectedDat
                             background: isExtraCompleted
                               ? 'rgba(139, 92, 246, 0.2)'
                               : isExtraClosed
-                              ? 'rgba(239, 68, 68, 0.18)'
-                              : isExtraOpen
-                              ? 'rgba(34, 197, 94, 0.2)'
-                              : 'rgba(107, 114, 128, 0.18)',
+                                ? 'rgba(239, 68, 68, 0.18)'
+                                : isExtraOpen
+                                  ? 'rgba(34, 197, 94, 0.2)'
+                                  : 'rgba(107, 114, 128, 0.18)',
                             color: isExtraCompleted
                               ? '#c084fc'
                               : isExtraClosed
-                              ? '#f87171'
-                              : isExtraOpen
-                              ? '#4ade80'
-                              : '#9ca3af',
+                                ? '#f87171'
+                                : isExtraOpen
+                                  ? '#4ade80'
+                                  : '#9ca3af',
                             border: isExtraCompleted
                               ? '1px solid #8b5cf6'
                               : isExtraClosed
-                              ? '1px solid #ef4444'
-                              : isExtraOpen
-                              ? '1px solid #22c55e'
-                              : '1px solid #4b5563',
+                                ? '1px solid #ef4444'
+                                : isExtraOpen
+                                  ? '1px solid #22c55e'
+                                  : '1px solid #4b5563',
                           }}
                         >
                           {isExtraCompleted
                             ? 'COMPLETED'
                             : isExtraClosed
-                            ? isExtraAutoClosed
-                              ? 'CLOSED (AUTO 10M)'
-                              : isExtraFullCapacity
-                              ? 'CLOSED (FULL)'
-                              : 'CLOSED'
-                            : isExtraOpen
-                            ? `OPEN (${extraSlot.teams_booked_count || 0}/${extraSlot.capacity || 20})`
-                            : 'NOT OPEN'}
+                              ? isExtraAutoClosed
+                                ? 'CLOSED (AUTO 10M)'
+                                : isExtraFullCapacity
+                                  ? 'CLOSED (FULL)'
+                                  : 'CLOSED'
+                              : isExtraOpen
+                                ? `OPEN (${extraSlot.teams_booked_count || 0}/${extraSlot.capacity || 20})`
+                                : 'NOT OPEN'}
                         </span>
 
                         <button
@@ -9644,7 +9643,7 @@ function ConfigTab({ config, setConfig, supabase }: { config: Record<string, str
 
     setSaving(false)
     if (error) { setMsg('❌ ' + error.message) }
-    else { 
+    else {
       setMsg('✅ Configuration saved!')
       if (setConfig) setConfig(values)
     }
@@ -10413,8 +10412,8 @@ function UsersTab({
                   {bookingsFilter === 'upcoming'
                     ? 'No upcoming match slots booked for this team.'
                     : bookingsFilter === 'past'
-                    ? 'No past match history found for this team.'
-                    : 'This team has not booked any match slots yet.'}
+                      ? 'No past match history found for this team.'
+                      : 'This team has not booked any match slots yet.'}
                 </div>
               )}
             </div>

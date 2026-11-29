@@ -52,12 +52,12 @@ export default async function SlotsPage() {
 
   let slotPrizesMap: Record<string, { first_prize?: number; second_prize?: number; third_prize?: number; third_prize_text?: string }> = {}
   if (configObj.slot_prizes_map) {
-    try { slotPrizesMap = JSON.parse(configObj.slot_prizes_map) } catch {}
+    try { slotPrizesMap = JSON.parse(configObj.slot_prizes_map) } catch { }
   }
 
   let slotMatchTimesMap: Record<string, { m1?: string; m2?: string; m3?: string; close_time?: string }> = {}
   if (configObj.slot_match_times_map) {
-    try { slotMatchTimesMap = JSON.parse(configObj.slot_match_times_map) } catch {}
+    try { slotMatchTimesMap = JSON.parse(configObj.slot_match_times_map) } catch { }
   }
 
   const defaultFirst = parseInt(configObj.slot_first_prize || '200', 10)
@@ -109,7 +109,7 @@ export default async function SlotsPage() {
     // Fire-and-forget DB update to sync DB status
     createAdminClient().then(admin =>
       admin.from('slots').update({ status: 'full' }).in('slot_id', autoCloseSlotIds)
-    ).catch(() => {})
+    ).catch(() => { })
   }
 
   // Step 2: Check if user is logged in
